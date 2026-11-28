@@ -333,6 +333,8 @@ main(int argc, const char *argv[argc])
 			}
 
 			switch (block->jmp.kind) {
+			case QBE_JMP_KIND_NONE:
+				break;
 			case QBE_JMP_KIND_JMP: return 2;
 			case QBE_JMP_KIND_JNZ: return 3;
 			case QBE_JMP_KIND_RET:

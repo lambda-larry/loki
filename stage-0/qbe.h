@@ -270,6 +270,7 @@ struct qbe_value {
 
 enum qbe_jmp_kind
 {
+	QBE_JMP_KIND_NONE,
 	QBE_JMP_KIND_JMP,
 	QBE_JMP_KIND_JNZ,
 	QBE_JMP_KIND_RET,
