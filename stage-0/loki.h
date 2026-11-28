@@ -54,6 +54,7 @@ enum ast_node_kind
 	AST_NODE_MODULE,
 	AST_NODE_DECL_FUNC,
 	AST_NODE_STMT_RET,
+	AST_NODE_STMT_DECL_VAR,
 	AST_NODE_EXPR_LIT_NUM,
 	AST_NODE_EXPR_UN_NEG,
 	AST_NODE_EXPR_BIN_ADD,
@@ -69,6 +70,7 @@ struct ast_node {
 	struct lex lex_begin;
 	struct lex lex_end;
 
+	struct token type_identifier;
 	struct token identifier;
 	struct token literal;
 

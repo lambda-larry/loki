@@ -171,6 +171,43 @@ fail:
 }
 
 extern bool
+parse_stmt(struct lex *lex, struct ast_node **ret)
+{
+	size_t node_chkp = nodes_cnt;
+	struct lex lexer = *lex;
+
+	struct token token = {};
+	if (!parse_peek(lexer, &token))
+		goto fail;
+
+	struct ast_node *stmt = {};
+	switch (token.type) {
+	case TT_KW_RETURN: return parse_stmt_ret(lex, ret);
+	case TT_IDENT:
+		stmt = ast_node_alloc(AST_NODE_STMT_DECL_VAR, .lex_begin = lexer);
+		if (!parse_expect(&lexer, &stmt->type_identifier, TT_IDENT, "identifier"))
+			goto fail;
+		if (!parse_expect(&lexer, &stmt->identifier, TT_IDENT, "identifier"))
+			goto fail;
+
+		stmt->lex_end = lexer;
+		if (!parse_expect(&lexer, &(struct token){}, TT_SEMICOLON, ";"))
+			goto fail;
+		break;
+	default: goto fail;
+	}
+
+	*lex = lexer;
+	*ret = stmt;
+	return true;
+
+fail:
+	nodes_cnt = node_chkp;
+	*ret = nullptr;
+	return false;
+}
+
+extern bool
 parse_decl_func(struct lex *lex, struct ast_node **ret)
 {
 	size_t node_chkp = nodes_cnt;
@@ -190,7 +227,7 @@ parse_decl_func(struct lex *lex, struct ast_node **ret)
 
 	struct ast_node **stmt_head = &decl_func->stmt;
 	for (struct token token; parse_peek(lexer, &token) && TT_RBRACE != token.type; stmt_head = &(*stmt_head)->next)
-		if (!parse_stmt_ret(&lexer, stmt_head))
+		if (!parse_stmt(&lexer, stmt_head))
 			goto fail;
 
 	decl_func->lex_end = lexer;

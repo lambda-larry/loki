@@ -168,11 +168,29 @@ main(int argc, const char *argv[argc])
 		.return_type.type = QBE_ABI_WORD,
 	};
 
-	 struct qbe_block block = {
+	struct qbe_block block = {
 		 .label    = sv_c("start"),
 		 .jmp.kind = QBE_JMP_KIND_RET,
-	 };
-	switch (ast_func->stmt[0].kind) {
+	};
+
+	struct ast_node *stmt = &ast_func->stmt[0];
+	switch (stmt->kind) {
+	case AST_NODE_STMT_DECL_VAR:
+		struct qbe_value dst = qbe_value_ident_sv(QBE_BT_LONG, stmt->identifier.sv);
+
+		struct qbe_inst inst = {
+			.kind      = QBE_INST_KIND_ALLOC,
+			.dst       = dst,
+			.size      = qbe_value_decimal(QBE_BT_LONG, 4),
+			.alignment = 4,
+		};
+
+		qbe_da_append(&block.inst, inst);
+		break;
+	default: return 1;
+	}
+	stmt = stmt->next;
+	switch (stmt->kind) {
 	case AST_NODE_STMT_RET:
 		static struct qbe_value val[32] = {
 		        [0] = qbe_value_ident_id(QBE_BT_WORD, 0),
@@ -208,9 +226,9 @@ main(int argc, const char *argv[argc])
 		        .lhs  = val[3],
 		        .rhs  = val[2],
 		};
-		sv_parse_i64(ast_func->stmt[0].expr->lhs->lhs->literal.sv, &inst_0.src.constant.i64);
-		sv_parse_i64(ast_func->stmt[0].expr->lhs->rhs->literal.sv, &inst_1.src.constant.i64);
-		sv_parse_i64(ast_func->stmt[0].expr->rhs->literal.sv,      &inst_2.src.constant.i64);
+		sv_parse_i64(stmt->expr->lhs->lhs->literal.sv, &inst_0.src.constant.i64);
+		sv_parse_i64(stmt->expr->lhs->rhs->literal.sv, &inst_1.src.constant.i64);
+		sv_parse_i64(stmt->expr->rhs->literal.sv,      &inst_2.src.constant.i64);
 
 		qbe_da_append(&block.inst, inst_0);
 		qbe_da_append(&block.inst, inst_1);
@@ -219,13 +237,11 @@ main(int argc, const char *argv[argc])
 		qbe_da_append(&block.inst, inst_4);
 
 		block.jmp.value = val[4];
-
-
 		break;
 	default: return 1;
 	}
-	qbe_da_append(&func.body, block);
 
+	qbe_da_append(&func.body, block);
 	qbe_da_append(&module.funcs, func);
 
 	// }}}
@@ -255,6 +271,13 @@ main(int argc, const char *argv[argc])
 						break;
 
 					fprintf(f, "\t# %.*s\n", (int)inst->comment.length, inst->comment.s);
+					break;
+				case QBE_INST_KIND_ALLOC:
+					fprintf(f, "\t");
+					qbe_emit_value(f, inst->dst);
+					fprintf(f, " =%c alloc%"PRIu32" ", (int)inst->dst.type, inst->alignment);
+					qbe_emit_value(f, inst->size);
+					fprintf(f, "\n");
 					break;
 				case QBE_INST_KIND_ADD:
 					fprintf(f, "\t");

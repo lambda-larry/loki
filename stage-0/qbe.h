@@ -250,6 +250,12 @@ struct qbe_value {
 	.ident.prefix = sv_c(id),                                                                  \
 	__VA_ARGS__                                                                                \
 }
+#define qbe_value_ident_sv(t, id, ...) {                                                           \
+	.kind         = QBE_VALUE_KIND_IDENT,                                                      \
+	.type         = t,                                                                         \
+	.ident.prefix = id,                                                                        \
+	__VA_ARGS__                                                                                \
+}
 #define qbe_value_ident_id(t, ID, ...) {                                                           \
 	.kind         = QBE_VALUE_KIND_IDENT,                                                      \
 	.type         = t,                                                                         \
@@ -289,6 +295,7 @@ struct qbe_block {
 enum qbe_inst_kind
 {
 	QBE_INST_KIND_COMMENT,
+	QBE_INST_KIND_ALLOC,
 	QBE_INST_KIND_ADD,
 	QBE_INST_KIND_SUB,
 	QBE_INST_KIND_MUL,
@@ -309,5 +316,9 @@ struct qbe_inst {
 			struct qbe_value rhs;
 		};
 		struct qbe_value src;
+		struct {
+			struct qbe_value size;
+			u32 alignment;
+		};
 	};
 };
