@@ -192,7 +192,7 @@ main(int argc, const char *argv[argc])
 	stmt = stmt->next;
 	switch (stmt->kind) {
 	case AST_NODE_STMT_RET:
-		static struct qbe_value val[32] = {
+		static const struct qbe_value val[32] = {
 		        [0] = qbe_value_ident_id(QBE_BT_WORD, 0),
 		        [1] = qbe_value_ident_id(QBE_BT_WORD, 1),
 		        [2] = qbe_value_ident_id(QBE_BT_WORD, 2),
@@ -346,7 +346,9 @@ main(int argc, const char *argv[argc])
 					fprintf(f, "\n");
 				}
 				break;
-			case QBE_JMP_KIND_HLT: return 4;
+			case QBE_JMP_KIND_HLT:
+				fprintf(f, "\thlt\n");
+				break;
 			}
 		}
 		fprintf(f, "}\n");
