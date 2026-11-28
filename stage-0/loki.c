@@ -169,8 +169,8 @@ main(int argc, const char *argv[argc])
 	};
 
 	struct qbe_block block = {
-		 .label    = sv_c("start"),
-		 .jmp.kind = QBE_JMP_KIND_RET,
+		 .label.name = sv_c("start"),
+		 .jmp.kind   = QBE_JMP_KIND_RET,
 	};
 
 	struct ast_node *stmt = &ast_func->stmt[0];
@@ -261,7 +261,7 @@ main(int argc, const char *argv[argc])
 		fprintf(f, "{\n");
 		for (size_t i = 0; i < func->body.count; i++) {
 			const struct qbe_block *block = &func->body.data[i];
-			fprintf(f, "@%.*s\n", (int)block->label.length, block->label.s);
+			fprintf(f, "@%.*s\n", (int)block->label.name.length, block->label.name.s);
 
 			for (size_t i = 0; i < block->inst.count; i++) {
 				const struct qbe_inst *inst = &block->inst.data[i];

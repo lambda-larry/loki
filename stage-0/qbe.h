@@ -268,6 +268,10 @@ struct qbe_value {
 	.constant.i64 = value,                                                                     \
 }
 
+struct qbe_label {
+	struct qbe_sv name;
+};
+
 enum qbe_jmp_kind
 {
 	QBE_JMP_KIND_NONE,
@@ -281,14 +285,14 @@ struct qbe_jmp {
 	enum qbe_jmp_kind kind;
 	struct qbe_value value;
 
-	struct qbe_sv success;
-	struct qbe_sv failure;
+	struct qbe_label success;
+	struct qbe_label failure;
 };
 
 struct qbe_inst;
 
 struct qbe_block {
-	struct qbe_sv label;
+	struct qbe_label label;
 	qbe_da(struct qbe_inst) inst;
 	struct qbe_jmp jmp;
 };
