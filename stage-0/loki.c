@@ -96,18 +96,10 @@ extern void
 qbe_emit_value(FILE *f, struct qbe_value value)
 {
 	switch (value.kind) {
-	case QBE_VALUE_KIND_IDENT:
-		qbe_emit_ident(f, value.ident);
-		break;
-	case QBE_VALUE_KIND_DECIMAL:
-		fprintf(f, "%"PRId64,   value.constant.i64);
-		break;
-	case QBE_VALUE_KIND_DP_FP:
-		fprintf(f, "s_%"PRIf32, value.constant.f32);
-		break;
-	case QBE_VALUE_KIND_SP_FP:
-		fprintf(f, "d_%"PRIf64, value.constant.f64);
-		break;
+	case QBE_VALUE_KIND_IDENT:   qbe_emit_ident(f,       value.ident);        break;
+	case QBE_VALUE_KIND_DECIMAL: fprintf(f, "%"PRId64,   value.constant.i64); break;
+	case QBE_VALUE_KIND_DP_FP:   fprintf(f, "s_%"PRIf32, value.constant.f32); break;
+	case QBE_VALUE_KIND_SP_FP:   fprintf(f, "d_%"PRIf64, value.constant.f64); break;
 	}
 }
 
