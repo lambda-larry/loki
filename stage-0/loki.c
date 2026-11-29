@@ -10,6 +10,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 {
 	if (false == *ok)
 		goto fail;
+	if (nullptr == node)
+		goto skip;
 
 	switch (node->kind) {
 	case AST_NODE_NONE: lk_assert(false, "unreachable code");
@@ -72,6 +74,8 @@ ok:
 	return *ok = true;
 fail:
 	return *ok = false;
+skip:
+	return *ok;
 }
 
 extern int
