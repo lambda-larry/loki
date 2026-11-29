@@ -20,3 +20,9 @@ file_load_string(const char *filename, struct string *out)
 
 	return true;
 }
+
+extern void
+_lk_assert(const char *msg, const char *funcname, const char *filename, int lineno)
+{
+	log_fatal("%s:%i:%s(): %s", filename, lineno, funcname, msg);
+}

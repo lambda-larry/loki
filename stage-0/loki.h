@@ -31,6 +31,30 @@ struct string {
 
 #include <stdio.h>
 
+#if defined(__clang__) && __has_builtin(__builtin_debugtrap)
+#define lk_debugtrap() __builtin_debugtrap()
+#elif defined(__GNUC__)
+#ifdef LC_ARCH_AMD64
+#define lk_debugtrap() __asm__ volatile("int3")
+#else
+#define lk_debugtrap() __builtin_trap()
+#endif
+#else
+#define lk_debugtrap()
+#endif
+
+#ifndef NDEBUG
+#define lk_assert(cond, msg) do {                                                                   \
+		if (!(cond)) {                                                                      \
+			extern void _lk_assert(const char *, const char *, const char *, int);      \
+			_lk_assert(msg, __func__, __FILE__, __LINE__);                              \
+			lk_debugtrap();                                                             \
+		}                                                                                   \
+	} while (false)
+#else
+#define lk_assert(...)
+#endif
+
 extern void log_init(FILE *out);
 extern void log_fini(void);
 
