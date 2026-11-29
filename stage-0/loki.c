@@ -5,8 +5,6 @@
 #include <stdio.h>
 #include <inttypes.h>
 
-#define sv_c(x) (struct string){.s = x, .length = sizeof (x) - 1, }
-
 extern int
 main(int argc, const char *argv[argc])
 {

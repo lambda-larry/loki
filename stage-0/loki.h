@@ -27,6 +27,8 @@ struct string {
 #define lex_sv string
 #define qbe_sv string
 
+#define sv_c(x) (struct string){.s = x, .length = sizeof (x) - 1, }
+
 extern bool sv_parse_i64(struct string sv, i64 *ret);
 extern bool sv_eq(struct string lhs, struct string rhs);
 
@@ -131,8 +133,8 @@ struct ast_node {
 	struct ast_node *lhs;
 	struct ast_node *rhs;
 
-	struct ast_node *next;
 	struct ast_node *prev;
+	struct ast_node *next;
 };
 
 extern bool parse_decl_func(struct lex *lex, struct ast_node **ret);
