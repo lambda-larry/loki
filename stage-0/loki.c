@@ -194,6 +194,48 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 	}
 }
 
+extern void
+qbe_emit_block(FILE *f, const struct qbe_block *block, struct qbe_abitype return_type)
+{
+	qbe_emit_label(f, block->label);
+
+	for (size_t i = 0; i < block->inst.count; i++)
+		qbe_emit_inst(f, &block->inst.data[i]);
+
+	switch (block->jmp.kind) {
+	case QBE_JMP_KIND_NONE:
+		break;
+	case QBE_JMP_KIND_JMP:
+		fprintf(f, "\tjmp ");
+		qbe_emit_label(f, block->jmp.success);
+		fprintf(f, "\n");
+		break;
+	case QBE_JMP_KIND_JNZ:
+		fprintf(f, "\tjnz ");
+		qbe_emit_value(f, block->jmp.value);
+		fprintf(f, ", ");
+		qbe_emit_label(f, block->jmp.success);
+		fprintf(f, ", ");
+		qbe_emit_label(f, block->jmp.failure);
+		fprintf(f, "\n");
+		break;
+	case QBE_JMP_KIND_RET:
+		if (0 == block->jmp.value.type && return_type.type)
+			fprintf(f, "\tret %"PRIi64"\n", block->jmp.value.constant.i64);
+		else if (0 == block->jmp.value.type && 0 == return_type.type)
+			fprintf(f, "\tret\n");
+		else {
+			fprintf(f, "\tret ");
+			qbe_emit_value(f, block->jmp.value);
+			fprintf(f, "\n");
+		}
+		break;
+	case QBE_JMP_KIND_HLT:
+		fprintf(f, "\thlt\n");
+		break;
+	}
+}
+
 extern int
 main(int argc, const char *argv[argc])
 {
@@ -366,46 +408,8 @@ main(int argc, const char *argv[argc])
 			(int)func->ident.length, func->ident.s
 		);
 		fprintf(f, "{\n");
-		for (size_t i = 0; i < func->body.count; i++) {
-			const struct qbe_block *block = &func->body.data[i];
-			qbe_emit_label(f, block->label);
-
-			for (size_t i = 0; i < block->inst.count; i++)
-				qbe_emit_inst(f, &block->inst.data[i]);
-
-			switch (block->jmp.kind) {
-			case QBE_JMP_KIND_NONE:
-				break;
-			case QBE_JMP_KIND_JMP:
-				fprintf(f, "\tjmp ");
-				qbe_emit_label(f, block->jmp.success);
-				fprintf(f, "\n");
-				break;
-			case QBE_JMP_KIND_JNZ:
-				fprintf(f, "\tjnz ");
-				qbe_emit_value(f, block->jmp.value);
-				fprintf(f, ", ");
-				qbe_emit_label(f, block->jmp.success);
-				fprintf(f, ", ");
-				qbe_emit_label(f, block->jmp.failure);
-				fprintf(f, "\n");
-				break;
-			case QBE_JMP_KIND_RET:
-				if (0 == block->jmp.value.type && func->return_type.type)
-					fprintf(f, "\tret %"PRIi64"\n", block->jmp.value.constant.i64);
-				else if (0 == block->jmp.value.type && 0 == func->return_type.type)
-					fprintf(f, "\tret\n");
-				else {
-					fprintf(f, "\tret ");
-					qbe_emit_value(f, block->jmp.value);
-					fprintf(f, "\n");
-				}
-				break;
-			case QBE_JMP_KIND_HLT:
-				fprintf(f, "\thlt\n");
-				break;
-			}
-		}
+		for (size_t i = 0; i < func->body.count; i++)
+			qbe_emit_block(f, &func->body.data[i], func->return_type);
 		fprintf(f, "}\n");
 	}
 	fclose(f);
