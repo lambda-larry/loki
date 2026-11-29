@@ -8,13 +8,6 @@
 #define sv_c(x) (struct string){.s = x, .length = sizeof (x) - 1, }
 
 static bool
-sv_eq(struct string lhs, struct string rhs)
-{
-	extern int memcmp(const void *s1, const void *s2, size_t n);
-	return lhs.length == rhs.length && 0 == memcmp(lhs.s, rhs.s, lhs.length);
-}
-
-static bool
 sv_parse_i64(struct string sv, i64 *ret)
 {
 	i64 val  = 0;
@@ -63,6 +56,7 @@ done:
 
 	return true;
 }
+
 
 extern int
 main(int argc, const char *argv[argc])
@@ -114,6 +108,54 @@ main(int argc, const char *argv[argc])
 
 	// }}}
 
+	// {{{ symbol check
+
+	// $main() {
+	symtab_enter();
+	{
+		struct ast_node *stmt;
+		stmt = &ast_func->stmt[0];
+
+		lk_assert(AST_NODE_STMT_DECL_VAR == stmt->kind, "expected AST_NODE_STMT_DECL_VAR");
+
+		bool found = symtab_find_scope_local(stmt->identifier.sv, &(struct symtab *){});
+
+
+		if (found) {
+			diag_error(
+				stmt->identifier,
+				"variable %.*s already declared",
+				stmt->identifier.sv.length, stmt->identifier.sv.s
+			);
+			return 11;
+		} else {
+			struct symtab *symtab = stmt->symtab = symtab_alloc();
+			symtab->parent   = g_symtab_parent;
+			symtab->symbol   = stmt->identifier.sv;
+			symtab->token    = stmt->identifier;
+			symtab->prev     = g_symtab_current;
+			symtab->id       = g_symtab_entries_cnt;
+			g_symtab_current = symtab;
+		}
+		stmt = stmt->next;
+
+		found = symtab_find_scope_full(stmt->expr->lhs->lhs->identifier.sv, &stmt->expr->lhs->lhs->symtab);
+
+		if (!found) {
+			diag_error(
+				stmt->expr->lhs->lhs->identifier,
+				"variable %.*s not declared",
+				stmt->expr->lhs->lhs->identifier.sv.length, stmt->expr->lhs->lhs->identifier.sv.s
+			);
+			return 12;
+		}
+
+	}
+	symtab_close();
+	// }
+
+	// }}}
+
 	// {{{ QBE
 
 	log_info("emiting");
@@ -137,7 +179,8 @@ main(int argc, const char *argv[argc])
 	struct ast_node *stmt = &ast_func->stmt[0];
 	switch (stmt->kind) {
 	case AST_NODE_STMT_DECL_VAR:
-		struct qbe_value dst = qbe_value_ident_sv(QBE_BT_LONG, stmt->identifier.sv);
+		const struct symtab *symtab = stmt->symtab;
+		struct qbe_value dst = qbe_value_ident_sv(QBE_BT_LONG, symtab->symbol, .ident.id = symtab->id);
 
 		struct qbe_inst inst = {
 			.kind      = QBE_INST_KIND_ALLOC,
@@ -177,10 +220,11 @@ main(int argc, const char *argv[argc])
 		        [3] = qbe_value_ident_id(QBE_BT_WORD, 3),
 		        [4] = qbe_value_ident_id(QBE_BT_WORD, 4),
 		};
+		struct symtab *symtab = stmt->expr->lhs->lhs->symtab;
 		struct qbe_inst inst_0 = {
 		        .kind = QBE_INST_KIND_LOAD,
 		        .dst  = val[0],
-		        .src  = qbe_value_ident_sv(QBE_BT_WORD, stmt->expr->lhs->lhs->identifier.sv),
+			.src  = qbe_value_ident_sv(QBE_BT_WORD, symtab->symbol, .ident.id = symtab->id),
 		};
 		struct qbe_inst inst_1 = {
 		        .kind = QBE_INST_KIND_COPY,

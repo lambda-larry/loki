@@ -27,6 +27,14 @@ struct string {
 #define lex_sv string
 #define qbe_sv string
 
+static inline bool
+sv_eq(struct string lhs, struct string rhs)
+{
+	extern int memcmp(const void *s1, const void *s2, size_t n);
+	return lhs.length == rhs.length && 0 == memcmp(lhs.s, rhs.s, lhs.length);
+}
+
+
 #include "lex.h"
 
 #include <stdio.h>
@@ -72,6 +80,26 @@ extern void diag_error(struct token token, const char *fmt, ...);
 
 extern bool file_load_string(const char *filename, struct string *out);
 
+struct symtab {
+	struct string symbol;
+	i32 id;
+	struct token  token;
+	struct symtab *parent;
+	struct symtab *prev;
+};
+
+extern struct symtab *g_symtab_parent;
+extern struct symtab *g_symtab_current;
+extern struct symtab g_symtab_entries[1024];
+extern size_t g_symtab_entries_cnt;
+
+extern struct symtab * symtab_alloc(void);
+extern void symtab_enter(void);
+extern void symtab_close(void);
+
+extern bool symtab_find_scope_local(struct string symbol, struct symtab **ret);
+extern bool symtab_find_scope_full(struct string symbol, struct symtab **ret);
+
 enum ast_node_kind
 {
 	AST_NODE_NONE,
@@ -94,6 +122,8 @@ struct ast_node {
 
 	struct lex lex_begin;
 	struct lex lex_end;
+
+	struct symtab *symtab;
 
 	struct token type_identifier;
 	struct token identifier;
