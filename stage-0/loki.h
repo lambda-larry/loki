@@ -27,12 +27,8 @@ struct string {
 #define lex_sv string
 #define qbe_sv string
 
-static inline bool
-sv_eq(struct string lhs, struct string rhs)
-{
-	extern int memcmp(const void *s1, const void *s2, size_t n);
-	return lhs.length == rhs.length && 0 == memcmp(lhs.s, rhs.s, lhs.length);
-}
+extern bool sv_parse_i64(struct string sv, i64 *ret);
+extern bool sv_eq(struct string lhs, struct string rhs);
 
 
 #include "lex.h"
