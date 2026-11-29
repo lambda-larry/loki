@@ -81,6 +81,12 @@ qbe_emit_linkage(FILE *f, struct qbe_linkage linkage)
 }
 
 extern void
+qbe_emit_label(FILE *f, struct qbe_label label)
+{
+	fprintf(f, "@%.*s\n", (int)label.name.length, label.name.s);
+}
+
+extern void
 qbe_emit_ident(FILE *f, struct qbe_ident identifier)
 {
 	fprintf(f, identifier.global ? "$" : "%%");
@@ -362,7 +368,7 @@ main(int argc, const char *argv[argc])
 		fprintf(f, "{\n");
 		for (size_t i = 0; i < func->body.count; i++) {
 			const struct qbe_block *block = &func->body.data[i];
-			fprintf(f, "@%.*s\n", (int)block->label.name.length, block->label.name.s);
+			qbe_emit_label(f, block->label);
 
 			for (size_t i = 0; i < block->inst.count; i++)
 				qbe_emit_inst(f, &block->inst.data[i]);
@@ -370,8 +376,20 @@ main(int argc, const char *argv[argc])
 			switch (block->jmp.kind) {
 			case QBE_JMP_KIND_NONE:
 				break;
-			case QBE_JMP_KIND_JMP: return 2;
-			case QBE_JMP_KIND_JNZ: return 3;
+			case QBE_JMP_KIND_JMP:
+				fprintf(f, "\tjmp ");
+				qbe_emit_label(f, block->jmp.success);
+				fprintf(f, "\n");
+				break;
+			case QBE_JMP_KIND_JNZ:
+				fprintf(f, "\tjnz ");
+				qbe_emit_value(f, block->jmp.value);
+				fprintf(f, ", ");
+				qbe_emit_label(f, block->jmp.success);
+				fprintf(f, ", ");
+				qbe_emit_label(f, block->jmp.failure);
+				fprintf(f, "\n");
+				break;
 			case QBE_JMP_KIND_RET:
 				if (0 == block->jmp.value.type && func->return_type.type)
 					fprintf(f, "\tret %"PRIi64"\n", block->jmp.value.constant.i64);
