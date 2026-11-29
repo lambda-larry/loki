@@ -1,0 +1,199 @@
+#include "loki.h"
+#include "qbe.h"
+
+#include <inttypes.h>
+
+extern void
+qbe_emit_linkage(FILE *f, struct qbe_linkage linkage)
+{
+	if (linkage.export)
+		fprintf(f, "export ");
+
+	if (linkage.thread)
+		fprintf(f, "thread ");
+
+	if (linkage.section_name.length) {
+		fprintf(f, "section \"%.*s\"",
+			(int)linkage.section_name.length, linkage.section_name.s
+		);
+		if (linkage.section_flag.length) {
+			fprintf(f, " \"%.*s\"",
+				(int)linkage.section_flag.length, linkage.section_flag.s
+			);
+		}
+		fprintf(f, "\n");
+	}
+}
+
+extern void
+qbe_emit_label(FILE *f, struct qbe_label label)
+{
+	fprintf(f, "@%.*s\n", (int)label.name.length, label.name.s);
+}
+
+extern void
+qbe_emit_ident(FILE *f, struct qbe_ident identifier)
+{
+	fprintf(f, identifier.global ? "$" : "%%");
+	if (identifier.prefix.length) {
+		fprintf(f, "%.*s",
+			(int)identifier.prefix.length, identifier.prefix.s
+		);
+	}
+	fprintf(f, ".%"PRIu32, identifier.id);
+}
+
+extern void
+qbe_emit_value(FILE *f, struct qbe_value value)
+{
+	switch (value.kind) {
+	case QBE_VALUE_KIND_IDENT:   qbe_emit_ident(f,       value.ident);        break;
+	case QBE_VALUE_KIND_DECIMAL: fprintf(f, "%"PRId64,   value.constant.i64); break;
+	case QBE_VALUE_KIND_DP_FP:   fprintf(f, "s_%"PRIf32, value.constant.f32); break;
+	case QBE_VALUE_KIND_SP_FP:   fprintf(f, "d_%"PRIf64, value.constant.f64); break;
+	}
+}
+
+extern void
+qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
+{
+	switch (inst->kind) {
+	case QBE_INST_KIND_COMMENT:
+		if (0 == inst->comment.length)
+			break;
+
+		fprintf(f, "\t# %.*s\n", (int)inst->comment.length, inst->comment.s);
+		break;
+	case QBE_INST_KIND_STORE:
+		fprintf(f, "\t");
+		fprintf(f, "storew ");
+		qbe_emit_value(f, inst->src);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_LOAD:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c loadsw ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->src);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_ALLOC:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c alloc%"PRIu32" ", (int)inst->dst.type, inst->alignment);
+		qbe_emit_value(f, inst->size);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_ADD:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c add ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_SUB:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c sub ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_MUL:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c mul ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_DIV:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c div ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_NEG:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c neg ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->src);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_COPY:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c copy ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->src);
+		fprintf(f, "\n");
+		break;
+	}
+}
+
+extern void
+qbe_emit_block(FILE *f, const struct qbe_block *block, struct qbe_abitype return_type)
+{
+	qbe_emit_label(f, block->label);
+
+	for (size_t i = 0; i < block->inst.count; i++)
+		qbe_emit_inst(f, &block->inst.data[i]);
+
+	switch (block->jmp.kind) {
+	case QBE_JMP_KIND_NONE:
+		break;
+	case QBE_JMP_KIND_JMP:
+		fprintf(f, "\tjmp ");
+		qbe_emit_label(f, block->jmp.success);
+		fprintf(f, "\n");
+		break;
+	case QBE_JMP_KIND_JNZ:
+		fprintf(f, "\tjnz ");
+		qbe_emit_value(f, block->jmp.value);
+		fprintf(f, ", ");
+		qbe_emit_label(f, block->jmp.success);
+		fprintf(f, ", ");
+		qbe_emit_label(f, block->jmp.failure);
+		fprintf(f, "\n");
+		break;
+	case QBE_JMP_KIND_RET:
+		if (0 == block->jmp.value.type && return_type.type)
+			fprintf(f, "\tret %"PRIi64"\n", block->jmp.value.constant.i64);
+		else if (0 == block->jmp.value.type && 0 == return_type.type)
+			fprintf(f, "\tret\n");
+		else {
+			fprintf(f, "\tret ");
+			qbe_emit_value(f, block->jmp.value);
+			fprintf(f, "\n");
+		}
+		break;
+	case QBE_JMP_KIND_HLT:
+		fprintf(f, "\thlt\n");
+		break;
+	}
+}
+
+extern void
+qbe_emit_func(FILE *f, const struct qbe_function *func)
+{
+	qbe_emit_linkage(f, func->linkage);
+
+	fprintf(f,
+		"function %c $%.*s()\n",
+		func->return_type.type,
+		(int)func->ident.length, func->ident.s
+	);
+	fprintf(f, "{\n");
+	for (size_t i = 0; i < func->body.count; i++)
+		qbe_emit_block(f, &func->body.data[i], func->return_type);
+	fprintf(f, "}\n");
+}
+

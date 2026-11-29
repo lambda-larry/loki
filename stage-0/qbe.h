@@ -329,3 +329,11 @@ struct qbe_inst {
 		};
 	};
 };
+
+extern void qbe_emit_linkage(FILE *f, struct qbe_linkage linkage);
+extern void qbe_emit_label(FILE *f, struct qbe_label label);
+extern void qbe_emit_ident(FILE *f, struct qbe_ident identifier);
+extern void qbe_emit_value(FILE *f, struct qbe_value value);
+extern void qbe_emit_inst(FILE *f, const struct qbe_inst *inst);
+extern void qbe_emit_block(FILE *f, const struct qbe_block *block, struct qbe_abitype return_type);
+extern void qbe_emit_func(FILE *f, const struct qbe_function *func);
