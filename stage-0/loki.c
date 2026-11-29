@@ -125,12 +125,8 @@ main(int argc, const char *argv[argc])
 	// }}}
 
 	// {{{ symbol check
-
-	// $main() {
 	if (!analyze_symbol(ast_func, &(bool){true}))
 		return 1;
-	// }
-
 	// }}}
 
 	// {{{ QBE
