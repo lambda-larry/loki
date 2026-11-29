@@ -37,6 +37,17 @@ extern bool sv_eq(struct string lhs, struct string rhs);
 
 #include <stdio.h>
 
+
+#if __STDC_VERSION__ < 202311L
+#if defined(__GNUC__)
+#define lk_unreachable __builtin_unreachable
+#else
+#define lk_unreachable() (void)0
+#endif
+#else
+#define lk_unreachable unreachable
+#endif
+
 #if defined(__clang__) && __has_builtin(__builtin_debugtrap)
 #define lk_debugtrap() __builtin_debugtrap()
 #elif defined(__GNUC__)
@@ -55,6 +66,7 @@ extern bool sv_eq(struct string lhs, struct string rhs);
 			extern void _lk_assert(const char *, const char *, const char *, int);      \
 			_lk_assert(msg, __func__, __FILE__, __LINE__);                              \
 			lk_debugtrap();                                                             \
+			lk_unreachable();                                                           \
 		}                                                                                   \
 	} while (false)
 #else
