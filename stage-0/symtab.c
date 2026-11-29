@@ -26,6 +26,18 @@ symtab_close(void)
 	g_symtab_parent  = g_symtab_current ? g_symtab_current->parent : nullptr;
 }
 
+extern struct symtab *
+symtab_insert(struct token token)
+{
+	struct symtab *symtab = symtab_alloc();
+	symtab->parent   = g_symtab_parent;
+	symtab->symbol   = token.sv;
+	symtab->token    = token;
+	symtab->prev     = g_symtab_current;
+	symtab->id       = g_symtab_entries_cnt;
+	return g_symtab_current = symtab;
+}
+
 extern bool
 symtab_find_scope_local(struct string symbol, struct symtab **ret)
 {

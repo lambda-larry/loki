@@ -76,13 +76,7 @@ main(int argc, const char *argv[argc])
 			);
 			return 11;
 		} else {
-			struct symtab *symtab = stmt->symtab = symtab_alloc();
-			symtab->parent   = g_symtab_parent;
-			symtab->symbol   = stmt->identifier.sv;
-			symtab->token    = stmt->identifier;
-			symtab->prev     = g_symtab_current;
-			symtab->id       = g_symtab_entries_cnt;
-			g_symtab_current = symtab;
+			stmt->symtab = symtab_insert(stmt->identifier);
 		}
 		stmt = stmt->next;
 
