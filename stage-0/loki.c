@@ -236,6 +236,22 @@ qbe_emit_block(FILE *f, const struct qbe_block *block, struct qbe_abitype return
 	}
 }
 
+extern void
+qbe_emit_func(FILE *f, const struct qbe_function *func)
+{
+	qbe_emit_linkage(f, func->linkage);
+
+	fprintf(f,
+		"function %c $%.*s()\n",
+		func->return_type.type,
+		(int)func->ident.length, func->ident.s
+	);
+	fprintf(f, "{\n");
+	for (size_t i = 0; i < func->body.count; i++)
+		qbe_emit_block(f, &func->body.data[i], func->return_type);
+	fprintf(f, "}\n");
+}
+
 extern int
 main(int argc, const char *argv[argc])
 {
@@ -397,21 +413,8 @@ main(int argc, const char *argv[argc])
 
 	// {{{ emit asm
 	FILE *f = stdout;
-	for (size_t i = 0; i < module.funcs.count; i++) {
-		const struct qbe_function *func = &module.funcs.data[i];
-
-		qbe_emit_linkage(f, func->linkage);
-
-		fprintf(f,
-			"function %c $%.*s()\n",
-			func->return_type.type,
-			(int)func->ident.length, func->ident.s
-		);
-		fprintf(f, "{\n");
-		for (size_t i = 0; i < func->body.count; i++)
-			qbe_emit_block(f, &func->body.data[i], func->return_type);
-		fprintf(f, "}\n");
-	}
+	for (size_t i = 0; i < module.funcs.count; i++)
+		qbe_emit_func(f, &module.funcs.data[i]);
 	fclose(f);
 
 	// }}}
