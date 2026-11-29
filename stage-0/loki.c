@@ -186,6 +186,22 @@ main(int argc, const char *argv[argc])
 		};
 
 		qbe_da_append(&block.inst, inst);
+
+		if (stmt->expr) {
+			switch (stmt->expr->kind) {
+			case AST_NODE_EXPR_LIT_NUM:
+				struct qbe_inst inst = {
+					.kind = QBE_INST_KIND_STORE,
+					.dst  = dst,
+					.src  = qbe_value_decimal(QBE_BT_WORD, 0),
+				};
+				sv_parse_i64(stmt->expr->literal.sv, &inst.src.constant.i64);
+				qbe_da_append(&block.inst, inst);
+				break;
+			default: return 9;
+			}
+		}
+
 		break;
 	default: return 1;
 	}
@@ -200,9 +216,9 @@ main(int argc, const char *argv[argc])
 		        [4] = qbe_value_ident_id(QBE_BT_WORD, 4),
 		};
 		struct qbe_inst inst_0 = {
-		        .kind = QBE_INST_KIND_COPY,
+		        .kind = QBE_INST_KIND_LOAD,
 		        .dst  = val[0],
-		        .src  = qbe_value_decimal(QBE_BT_WORD, 0),
+		        .src  = qbe_value_ident_sv(QBE_BT_WORD, stmt->expr->lhs->lhs->identifier.sv),
 		};
 		struct qbe_inst inst_1 = {
 		        .kind = QBE_INST_KIND_COPY,
@@ -226,7 +242,6 @@ main(int argc, const char *argv[argc])
 		        .lhs  = val[3],
 		        .rhs  = val[2],
 		};
-		sv_parse_i64(stmt->expr->lhs->lhs->literal.sv, &inst_0.src.constant.i64);
 		sv_parse_i64(stmt->expr->lhs->rhs->literal.sv, &inst_1.src.constant.i64);
 		sv_parse_i64(stmt->expr->rhs->literal.sv,      &inst_2.src.constant.i64);
 
@@ -271,6 +286,21 @@ main(int argc, const char *argv[argc])
 						break;
 
 					fprintf(f, "\t# %.*s\n", (int)inst->comment.length, inst->comment.s);
+					break;
+				case QBE_INST_KIND_STORE:
+					fprintf(f, "\t");
+					fprintf(f, "storew ");
+					qbe_emit_value(f, inst->src);
+					fprintf(f, ", ");
+					qbe_emit_value(f, inst->dst);
+					fprintf(f, "\n");
+					break;
+				case QBE_INST_KIND_LOAD:
+					fprintf(f, "\t");
+					qbe_emit_value(f, inst->dst);
+					fprintf(f, " =%c loadsw ", (int)inst->dst.type);
+					qbe_emit_value(f, inst->src);
+					fprintf(f, "\n");
 					break;
 				case QBE_INST_KIND_ALLOC:
 					fprintf(f, "\t");

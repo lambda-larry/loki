@@ -60,8 +60,11 @@ parse_expr_factor(struct lex *lex, struct ast_node **ret)
 		break;
 	case TT_LIT_NUM:
 		parse_advance(&lexer);
-		expr_ret = ast_node_alloc(AST_NODE_EXPR_LIT_NUM, .lex_begin = lexer);
-		expr_ret->literal = token;
+		expr_ret = ast_node_alloc(AST_NODE_EXPR_LIT_NUM, .lex_begin = lexer, .literal = token);
+		break;
+	case TT_IDENT:
+		parse_advance(&lexer);
+		expr_ret = ast_node_alloc(AST_NODE_EXPR_VAR, .lex_begin = lexer, .identifier = token);
 		break;
 	case TT_PLUS:
 		parse_advance(&lexer);
@@ -189,6 +192,19 @@ parse_stmt(struct lex *lex, struct ast_node **ret)
 			goto fail;
 		if (!parse_expect(&lexer, &stmt->identifier, TT_IDENT, "identifier"))
 			goto fail;
+
+		if (!parse_peek(lexer, &token))
+			goto fail;
+
+		switch (token.type) {
+		default: goto fail;
+		case TT_EQUAL:
+			parse_advance(&lexer);
+			if (!parse_expr(&lexer, 0, &stmt->expr))
+				goto fail;
+			break;
+		case TT_SEMICOLON: break;
+		}
 
 		stmt->lex_end = lexer;
 		if (!parse_expect(&lexer, &(struct token){}, TT_SEMICOLON, ";"))
