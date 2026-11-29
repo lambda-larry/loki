@@ -5,6 +5,75 @@
 #include <stdio.h>
 #include <inttypes.h>
 
+static bool
+analyze_symbol(struct ast_node *node, bool *ok)
+{
+	if (false == *ok)
+		goto fail;
+
+	switch (node->kind) {
+	case AST_NODE_NONE: lk_assert(false, "unreachable code");
+	case AST_NODE_DECL_FUNC:
+		symtab_enter();
+		for (struct ast_node **stmt_head = &node->stmt; *stmt_head; stmt_head = &(*stmt_head)->next) {
+			if (analyze_symbol(*stmt_head, ok))
+				continue;
+
+			goto fail;
+		}
+		symtab_close();
+		goto ok;
+	case AST_NODE_STMT_RET:
+		return analyze_symbol(node->expr, ok);
+	case AST_NODE_STMT_DECL_VAR:
+		{
+			bool found = symtab_find_scope_local(node->identifier.sv, &(struct symtab *){});
+			if (found) {
+				diag_error(
+					node->identifier,
+					"variable %.*s already declared",
+					node->identifier.sv.length, node->identifier.sv.s
+				);
+				goto fail;
+			} else {
+				node->symtab = symtab_insert(node->identifier);
+			}
+			return *ok = true;
+		}
+	case AST_NODE_EXPR_VAR:
+		{
+			bool found = symtab_find_scope_full(node->identifier.sv, &node->symtab);
+
+			if (!found) {
+				diag_error(
+					node->identifier,
+					"variable %.*s not declared",
+					node->identifier.sv.length, node->identifier.sv.s
+				);
+				goto fail;
+			}
+			goto ok;
+		}
+	case AST_NODE_EXPR_LIT_NUM:
+		goto ok;
+	case AST_NODE_EXPR_UN_NEG:
+		return analyze_symbol(node->expr, ok);
+
+	case AST_NODE_EXPR_BIN_ADD:
+	case AST_NODE_EXPR_BIN_SUB:
+	case AST_NODE_EXPR_BIN_MUL:
+	case AST_NODE_EXPR_BIN_DIV:
+		analyze_symbol(node->lhs, ok);
+		return analyze_symbol(node->rhs, ok);
+	case AST_NODE_LAST: lk_assert(false, "unreachable code");
+	}
+	lk_unreachable();
+ok:
+	return *ok = true;
+fail:
+	return *ok = false;
+}
+
 extern int
 main(int argc, const char *argv[argc])
 {
@@ -58,41 +127,8 @@ main(int argc, const char *argv[argc])
 	// {{{ symbol check
 
 	// $main() {
-	symtab_enter();
-	{
-		struct ast_node *stmt;
-		stmt = &ast_func->stmt[0];
-
-		lk_assert(AST_NODE_STMT_DECL_VAR == stmt->kind, "expected AST_NODE_STMT_DECL_VAR");
-
-		bool found = symtab_find_scope_local(stmt->identifier.sv, &(struct symtab *){});
-
-
-		if (found) {
-			diag_error(
-				stmt->identifier,
-				"variable %.*s already declared",
-				stmt->identifier.sv.length, stmt->identifier.sv.s
-			);
-			return 11;
-		} else {
-			stmt->symtab = symtab_insert(stmt->identifier);
-		}
-		stmt = stmt->next;
-
-		found = symtab_find_scope_full(stmt->expr->lhs->lhs->identifier.sv, &stmt->expr->lhs->lhs->symtab);
-
-		if (!found) {
-			diag_error(
-				stmt->expr->lhs->lhs->identifier,
-				"variable %.*s not declared",
-				stmt->expr->lhs->lhs->identifier.sv.length, stmt->expr->lhs->lhs->identifier.sv.s
-			);
-			return 12;
-		}
-
-	}
-	symtab_close();
+	if (!analyze_symbol(ast_func, &(bool){true}))
+		return 1;
 	// }
 
 	// }}}

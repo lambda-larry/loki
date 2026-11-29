@@ -115,7 +115,6 @@ extern bool symtab_find_scope_full(struct string symbol, struct symtab **ret);
 enum ast_node_kind
 {
 	AST_NODE_NONE,
-	AST_NODE_MODULE,
 	AST_NODE_DECL_FUNC,
 	AST_NODE_STMT_RET,
 	AST_NODE_STMT_DECL_VAR,
