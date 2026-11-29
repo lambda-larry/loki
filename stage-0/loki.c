@@ -103,6 +103,91 @@ qbe_emit_value(FILE *f, struct qbe_value value)
 	}
 }
 
+extern void
+qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
+{
+	switch (inst->kind) {
+	case QBE_INST_KIND_COMMENT:
+		if (0 == inst->comment.length)
+			break;
+
+		fprintf(f, "\t# %.*s\n", (int)inst->comment.length, inst->comment.s);
+		break;
+	case QBE_INST_KIND_STORE:
+		fprintf(f, "\t");
+		fprintf(f, "storew ");
+		qbe_emit_value(f, inst->src);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_LOAD:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c loadsw ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->src);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_ALLOC:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c alloc%"PRIu32" ", (int)inst->dst.type, inst->alignment);
+		qbe_emit_value(f, inst->size);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_ADD:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c add ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_SUB:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c sub ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_MUL:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c mul ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_DIV:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c div ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_NEG:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c neg ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->src);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_COPY:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c copy ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->src);
+		fprintf(f, "\n");
+		break;
+	}
+}
+
 extern int
 main(int argc, const char *argv[argc])
 {
@@ -187,19 +272,20 @@ main(int argc, const char *argv[argc])
 
 		qbe_da_append(&block.inst, inst);
 
-		if (stmt->expr) {
-			switch (stmt->expr->kind) {
-			case AST_NODE_EXPR_LIT_NUM:
-				struct qbe_inst inst = {
-					.kind = QBE_INST_KIND_STORE,
-					.dst  = dst,
-					.src  = qbe_value_decimal(QBE_BT_WORD, 0),
-				};
-				sv_parse_i64(stmt->expr->literal.sv, &inst.src.constant.i64);
-				qbe_da_append(&block.inst, inst);
-				break;
-			default: return 9;
-			}
+		if (!stmt->expr)
+			break;
+
+		switch (stmt->expr->kind) {
+		case AST_NODE_EXPR_LIT_NUM:
+			struct qbe_inst inst = {
+				.kind = QBE_INST_KIND_STORE,
+				.dst  = dst,
+				.src  = qbe_value_decimal(QBE_BT_WORD, 0),
+			};
+			sv_parse_i64(stmt->expr->literal.sv, &inst.src.constant.i64);
+			qbe_da_append(&block.inst, inst);
+			break;
+		default: return 9;
 		}
 
 		break;
@@ -278,89 +364,8 @@ main(int argc, const char *argv[argc])
 			const struct qbe_block *block = &func->body.data[i];
 			fprintf(f, "@%.*s\n", (int)block->label.name.length, block->label.name.s);
 
-			for (size_t i = 0; i < block->inst.count; i++) {
-				const struct qbe_inst *inst = &block->inst.data[i];
-				switch (inst->kind) {
-				case QBE_INST_KIND_COMMENT:
-					if (0 == inst->comment.length)
-						break;
-
-					fprintf(f, "\t# %.*s\n", (int)inst->comment.length, inst->comment.s);
-					break;
-				case QBE_INST_KIND_STORE:
-					fprintf(f, "\t");
-					fprintf(f, "storew ");
-					qbe_emit_value(f, inst->src);
-					fprintf(f, ", ");
-					qbe_emit_value(f, inst->dst);
-					fprintf(f, "\n");
-					break;
-				case QBE_INST_KIND_LOAD:
-					fprintf(f, "\t");
-					qbe_emit_value(f, inst->dst);
-					fprintf(f, " =%c loadsw ", (int)inst->dst.type);
-					qbe_emit_value(f, inst->src);
-					fprintf(f, "\n");
-					break;
-				case QBE_INST_KIND_ALLOC:
-					fprintf(f, "\t");
-					qbe_emit_value(f, inst->dst);
-					fprintf(f, " =%c alloc%"PRIu32" ", (int)inst->dst.type, inst->alignment);
-					qbe_emit_value(f, inst->size);
-					fprintf(f, "\n");
-					break;
-				case QBE_INST_KIND_ADD:
-					fprintf(f, "\t");
-					qbe_emit_value(f, inst->dst);
-					fprintf(f, " =%c add ", (int)inst->dst.type);
-					qbe_emit_value(f, inst->lhs);
-					fprintf(f, ", ");
-					qbe_emit_value(f, inst->rhs);
-					fprintf(f, "\n");
-					break;
-				case QBE_INST_KIND_SUB:
-					fprintf(f, "\t");
-					qbe_emit_value(f, inst->dst);
-					fprintf(f, " =%c sub ", (int)inst->dst.type);
-					qbe_emit_value(f, inst->lhs);
-					fprintf(f, ", ");
-					qbe_emit_value(f, inst->rhs);
-					fprintf(f, "\n");
-					break;
-				case QBE_INST_KIND_MUL:
-					fprintf(f, "\t");
-					qbe_emit_value(f, inst->dst);
-					fprintf(f, " =%c mul ", (int)inst->dst.type);
-					qbe_emit_value(f, inst->lhs);
-					fprintf(f, ", ");
-					qbe_emit_value(f, inst->rhs);
-					fprintf(f, "\n");
-					break;
-				case QBE_INST_KIND_DIV:
-					fprintf(f, "\t");
-					qbe_emit_value(f, inst->dst);
-					fprintf(f, " =%c div ", (int)inst->dst.type);
-					qbe_emit_value(f, inst->lhs);
-					fprintf(f, ", ");
-					qbe_emit_value(f, inst->rhs);
-					fprintf(f, "\n");
-					break;
-				case QBE_INST_KIND_NEG:
-					fprintf(f, "\t");
-					qbe_emit_value(f, inst->dst);
-					fprintf(f, " =%c neg ", (int)inst->dst.type);
-					qbe_emit_value(f, inst->src);
-					fprintf(f, "\n");
-					break;
-				case QBE_INST_KIND_COPY:
-					fprintf(f, "\t");
-					qbe_emit_value(f, inst->dst);
-					fprintf(f, " =%c copy ", (int)inst->dst.type);
-					qbe_emit_value(f, inst->src);
-					fprintf(f, "\n");
-					break;
-				}
-			}
+			for (size_t i = 0; i < block->inst.count; i++)
+				qbe_emit_inst(f, &block->inst.data[i]);
 
 			switch (block->jmp.kind) {
 			case QBE_JMP_KIND_NONE:
