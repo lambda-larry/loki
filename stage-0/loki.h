@@ -84,6 +84,7 @@ extern void log_warn(const  char *restrict fmt, ...);
 extern void log_error(const char *restrict fmt, ...);
 extern void log_fatal(const char *restrict fmt, ...);
 
+extern void diag_note(struct token token, const char *fmt, ...);
 extern void diag_info(struct token token, const char *fmt, ...);
 extern void diag_warn(struct token token, const char *fmt, ...);
 extern void diag_error(struct token token, const char *fmt, ...);

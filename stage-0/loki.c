@@ -29,13 +29,10 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		return analyze_symbol(node->expr, ok);
 	case AST_NODE_STMT_DECL_VAR:
 		{
-			bool found = symtab_find_scope_local(node->identifier.sv, &(struct symtab *){});
-			if (found) {
-				diag_error(
-					node->identifier,
-					"variable %.*s already declared",
-					node->identifier.sv.length, node->identifier.sv.s
-				);
+			struct symtab *symtab = {};
+			if (symtab_find_scope_local(node->identifier.sv, &symtab)) {
+				diag_error(node->identifier, "variable {} already declared");
+				diag_note(symtab->token, "duplicated declaration is here");
 				goto fail;
 			} else {
 				node->symtab = symtab_insert(node->identifier);
@@ -44,14 +41,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		}
 	case AST_NODE_EXPR_VAR:
 		{
-			bool found = symtab_find_scope_full(node->identifier.sv, &node->symtab);
-
-			if (!found) {
-				diag_error(
-					node->identifier,
-					"variable %.*s not declared",
-					node->identifier.sv.length, node->identifier.sv.s
-				);
+			if (!symtab_find_scope_full(node->identifier.sv, &node->symtab)) {
+				diag_error(node->identifier, "variable {} not declared");
 				goto fail;
 			}
 			goto ok;

@@ -132,6 +132,14 @@ extern void diag_info(struct token token, const char *fmt, ...)
 	va_end(args);
 }
 
+extern void diag_note(struct token token, const char *fmt, ...)
+{
+	va_list args;
+	va_start(args, fmt);
+	_diag(NOTE, token, fmt, args);
+	va_end(args);
+}
+
 extern void print_token_line(enum diagnostic_level level, FILE *f, struct token token)
 {
 	const char *line = &token.sv.s[token.line_offset];
