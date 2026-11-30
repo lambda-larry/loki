@@ -51,16 +51,6 @@ enum diagnostic_level {
 	HINT,
 };
 
-struct diagnostic {
-	enum diagnostic_level level;
-	int32_t narg;
-	const char *msg;
-	void *args[8];
-
-};
-
-
-
 extern void print_token_line(enum diagnostic_level level, FILE *f, struct token token);
 
 static void _diag(enum diagnostic_level level, struct token token, const char *fmt, va_list args)
