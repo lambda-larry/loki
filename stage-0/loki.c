@@ -69,6 +69,22 @@ skip:
 	return *ok;
 }
 
+static bool
+ast_emit_qbe(struct ast_node *node, struct qbe_function *func, bool *ok)
+{
+
+	lk_assert(AST_NODE_DECL_FUNC == node->kind, "only function for now");
+
+	*func = (struct qbe_function){
+		.linkage.export   = true,
+		.ident            = node->identifier.sv,
+		.return_type.type = QBE_ABI_WORD,
+	};
+
+
+	return false;
+}
+
 extern int
 main(int argc, const char *argv[argc])
 {
