@@ -131,12 +131,7 @@ _ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, boo
 
 		block->jmp.kind = QBE_JMP_KIND_RET;
 
-		if (stmt->expr) {
-			if (_ast_emit_qbe(stmt->expr, M_EXPR_RVALUE, body, &block->jmp.value, ok)) {
-			} else {
-				return *ok = false;
-			}
-		}
+		_ast_emit_qbe(stmt->expr, M_EXPR_RVALUE, body, &block->jmp.value, ok);
 
 		return _ast_emit_qbe(stmt->next, 0, body, param_2, ok);
 	}
