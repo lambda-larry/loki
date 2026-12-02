@@ -85,6 +85,124 @@ ast_emit_qbe(struct ast_node *node, struct qbe_function *func, bool *ok)
 	return false;
 }
 
+static bool
+_ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok)
+{
+	if (nullptr == node)
+		return *ok;
+
+	enum : i32
+	{
+		M_NORMAL,
+		M_EXPR_LVALUE,
+		M_EXPR_RVALUE,
+	} m = mode;
+
+	static i32 g_dst_id;
+
+	switch (node->kind) {
+	case AST_NODE_NONE: lk_assert(false, "unreachable code");
+	case AST_NODE_DECL_FUNC:
+	{
+		struct qbe_function *func = param_1;
+		*func = (struct qbe_function){
+			.linkage.export   = true,
+			.ident            = node->identifier.sv,
+			.return_type.type = QBE_ABI_WORD,
+		};
+		struct qbe_block block = {
+			 .label.name = sv_c("start"),
+			 .jmp.kind   = QBE_JMP_KIND_RET,
+		};
+		qbe_da_append(&func->body, block);
+
+		return _ast_emit_qbe(node->stmt, m, &func->body, param_2, ok);
+	}
+	case AST_NODE_STMT_RET:
+	{
+		log_todo("append more blocks");
+
+		struct ast_node *stmt = node;
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_block *block = &body->data[body->count - 1];
+
+		block->jmp.kind = QBE_JMP_KIND_RET;
+
+		if (stmt->expr) {
+			if (_ast_emit_qbe(stmt->expr, M_EXPR_RVALUE, body, &block->jmp.value, ok)) {
+			} else {
+				return *ok = false;
+			}
+		}
+
+		return _ast_emit_qbe(stmt->next, 0, body, param_2, ok);
+	}
+	case AST_NODE_STMT_DECL_VAR:
+	{
+		struct ast_node *stmt = node;
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_block *block = &body->data[body->count - 1];
+
+		const struct symtab *symtab = stmt->symtab;
+		struct qbe_value dst = qbe_value_ident_sv(QBE_BT_LONG, symtab->symbol, .ident.id = symtab->id);
+
+		struct qbe_inst inst = {
+			.kind      = QBE_INST_KIND_ALLOC,
+			.dst       = dst,
+			.size      = qbe_value_decimal(QBE_BT_LONG, 4),
+			.alignment = 4,
+		};
+
+		qbe_da_append(&block->inst, inst);
+
+		if (stmt->expr) {
+			struct qbe_value src = {};
+			if (_ast_emit_qbe(stmt->expr, M_EXPR_RVALUE, body, &src, ok)) {
+				struct qbe_inst inst = {
+					.kind = QBE_INST_KIND_STORE,
+					.dst  = dst,
+					.src  = dst
+				};
+				qbe_da_append(&block->inst, inst);
+			} else {
+				return *ok = false;
+			}
+		}
+
+		return _ast_emit_qbe(stmt->next, 0, body, param_2, ok);
+	}
+	case AST_NODE_EXPR_VAR:
+		lk_assert(false, "TODO");
+	case AST_NODE_EXPR_LIT_NUM:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have literal as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_COPY,
+			.dst  = *ret = dst,
+			.src  = qbe_value_decimal(QBE_BT_WORD, 0),
+		};
+		sv_parse_i64(node->literal.sv, &inst.src.constant.i64);
+		qbe_da_append(&block->inst, inst);
+
+		return *ok = true;
+	}
+	case AST_NODE_EXPR_UN_NEG:
+	case AST_NODE_EXPR_BIN_ADD:
+	case AST_NODE_EXPR_BIN_SUB:
+	case AST_NODE_EXPR_BIN_MUL:
+	case AST_NODE_EXPR_BIN_DIV:
+		lk_assert(false, "TODO");
+	case AST_NODE_LAST: lk_assert(false, "unreachable code");
+	}
+
+	return false;
+}
+
 extern int
 main(int argc, const char *argv[argc])
 {
@@ -148,105 +266,9 @@ main(int argc, const char *argv[argc])
 	};
 
 	struct module module = {};
+	struct qbe_function func = {};
 
-	struct qbe_function func = {
-		.linkage.export   = true,
-		.ident            = ast_func->identifier.sv,
-		.return_type.type = QBE_ABI_WORD,
-	};
-
-	struct qbe_block block = {
-		 .label.name = sv_c("start"),
-		 .jmp.kind   = QBE_JMP_KIND_RET,
-	};
-
-	struct ast_node *stmt = &ast_func->stmt[0];
-	switch (stmt->kind) {
-	case AST_NODE_STMT_DECL_VAR:
-		const struct symtab *symtab = stmt->symtab;
-		struct qbe_value dst = qbe_value_ident_sv(QBE_BT_LONG, symtab->symbol, .ident.id = symtab->id);
-
-		struct qbe_inst inst = {
-			.kind      = QBE_INST_KIND_ALLOC,
-			.dst       = dst,
-			.size      = qbe_value_decimal(QBE_BT_LONG, 4),
-			.alignment = 4,
-		};
-
-		qbe_da_append(&block.inst, inst);
-
-		if (!stmt->expr)
-			break;
-
-		switch (stmt->expr->kind) {
-		case AST_NODE_EXPR_LIT_NUM:
-			struct qbe_inst inst = {
-				.kind = QBE_INST_KIND_STORE,
-				.dst  = dst,
-				.src  = qbe_value_decimal(QBE_BT_WORD, 0),
-			};
-			sv_parse_i64(stmt->expr->literal.sv, &inst.src.constant.i64);
-			qbe_da_append(&block.inst, inst);
-			break;
-		default: return 9;
-		}
-
-		break;
-	default: return 1;
-	}
-	stmt = stmt->next;
-	switch (stmt->kind) {
-	case AST_NODE_STMT_RET:
-		static const struct qbe_value val[32] = {
-		        [0] = qbe_value_ident_id(QBE_BT_WORD, 0),
-		        [1] = qbe_value_ident_id(QBE_BT_WORD, 1),
-		        [2] = qbe_value_ident_id(QBE_BT_WORD, 2),
-		        [3] = qbe_value_ident_id(QBE_BT_WORD, 3),
-		        [4] = qbe_value_ident_id(QBE_BT_WORD, 4),
-		};
-		struct symtab *symtab = stmt->expr->lhs->lhs->symtab;
-		struct qbe_inst inst_0 = {
-		        .kind = QBE_INST_KIND_LOAD,
-		        .dst  = val[0],
-			.src  = qbe_value_ident_sv(QBE_BT_WORD, symtab->symbol, .ident.id = symtab->id),
-		};
-		struct qbe_inst inst_1 = {
-		        .kind = QBE_INST_KIND_COPY,
-		        .dst  = val[1],
-		        .src  = qbe_value_decimal(QBE_BT_WORD, 0),
-		};
-		struct qbe_inst inst_2 = {
-		        .kind = QBE_INST_KIND_COPY,
-		        .dst  = val[2],
-		        .src  = qbe_value_decimal(QBE_BT_WORD, 0),
-		};
-		struct qbe_inst inst_3 = {
-		        .kind = QBE_INST_KIND_ADD,
-		        .dst  = val[3],
-		        .lhs  = val[0],
-		        .rhs  = val[1],
-		};
-		struct qbe_inst inst_4 = {
-		        .kind = QBE_INST_KIND_MUL,
-		        .dst  = val[4],
-		        .lhs  = val[3],
-		        .rhs  = val[2],
-		};
-		sv_parse_i64(stmt->expr->lhs->rhs->literal.sv, &inst_1.src.constant.i64);
-		sv_parse_i64(stmt->expr->rhs->literal.sv,      &inst_2.src.constant.i64);
-
-		qbe_da_append(&block.inst, inst_0);
-		qbe_da_append(&block.inst, inst_1);
-		qbe_da_append(&block.inst, inst_2);
-		qbe_da_append(&block.inst, inst_3);
-		qbe_da_append(&block.inst, inst_4);
-
-		block.jmp.value = val[4];
-		break;
-	default: return 1;
-	}
-
-	qbe_da_append(&func.body, block);
+	_ast_emit_qbe(ast_func, 0, &func, nullptr, &(bool){true});
 	qbe_da_append(&module.funcs, func);
 
 	// }}}
