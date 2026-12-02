@@ -164,7 +164,7 @@ _ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, boo
 				struct qbe_inst inst = {
 					.kind = QBE_INST_KIND_STORE,
 					.dst  = dst,
-					.src  = dst
+					.src  = src,
 				};
 				qbe_da_append(&block->inst, inst);
 			} else {
