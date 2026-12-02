@@ -1,7 +1,5 @@
 i32 main()
 {
-	// i32 i = 4;
-	// return (i + 2) * 3;
 	i32 i = 4;
-	return 3 + -8;
+	return (i + 2) * 3;
 }

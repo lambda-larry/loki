@@ -175,7 +175,32 @@ _ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, boo
 		return _ast_emit_qbe(stmt->next, 0, body, param_2, ok);
 	}
 	case AST_NODE_EXPR_VAR:
-		lk_assert(false, "TODO");
+	{
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+
+		switch (m) {
+		case M_NORMAL: lk_unreachable();
+		case M_EXPR_LVALUE:
+			lk_assert(false, "not implemented yet");
+			break;
+		case M_EXPR_RVALUE:
+		{
+			struct symtab *symtab = node->symtab;
+			struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+			struct qbe_inst inst = {
+				.kind = QBE_INST_KIND_LOAD,
+				.dst  = *ret = dst,
+				.src  = qbe_value_ident_sv(QBE_BT_WORD, symtab->symbol, .ident.id = symtab->id),
+			};
+			qbe_da_append(&block->inst, inst);
+			break;
+		}
+
+		}
+		break;
+	}
 	case AST_NODE_EXPR_LIT_NUM:
 	{
 		lk_assert(M_EXPR_RVALUE == m, "can only have literal as rvalue");
