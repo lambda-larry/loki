@@ -74,7 +74,7 @@ parse_expr_factor(struct lex *lex, struct ast_node **ret)
 	case TT_MINUS:
 		parse_advance(&lexer);
 		expr_ret = ast_node_alloc(AST_NODE_EXPR_UN_NEG,  .lex_begin = lexer);
-		if (false == parse_expr(&lexer, 0, &expr_ret->expr))
+		if (false == parse_expr_factor(&lexer, &expr_ret->expr))
 			goto fail;
 		break;
 	default: goto fail;
