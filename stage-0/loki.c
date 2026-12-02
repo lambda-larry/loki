@@ -195,7 +195,26 @@ _ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, boo
 		return *ok = true;
 	}
 	case AST_NODE_EXPR_UN_NEG:
-		lk_assert(false, "TODO");
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have unary negative as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_value src = {};
+
+		_ast_emit_qbe(node->expr, m, body, &src, ok);
+
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_NEG,
+			.dst  = *ret = dst,
+			.src  = src,
+		};
+		qbe_da_append(&block->inst, inst);
+
+		return *ok;
+	}
 	case AST_NODE_EXPR_BIN_ADD:
 	{
 		lk_assert(M_EXPR_RVALUE == m, "lvalue has not been implemented yet");
