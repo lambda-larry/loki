@@ -190,10 +190,10 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.dst  = *ret = dst,
 			.src  = qbe_value_decimal(QBE_BT_WORD, 0),
 		};
-		sv_parse_i64(node->literal.sv, &inst.src.constant.i64);
+		*ok = sv_parse_i64(node->literal.sv, &inst.src.constant.i64);
 		qbe_da_append(&block->inst, inst);
 
-		return *ok = true;
+		return *ok;
 	}
 	case AST_NODE_EXPR_UN_NEG:
 	{
