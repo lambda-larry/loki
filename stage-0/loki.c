@@ -70,23 +70,7 @@ skip:
 }
 
 static bool
-ast_emit_qbe(struct ast_node *node, struct qbe_function *func, bool *ok)
-{
-
-	lk_assert(AST_NODE_DECL_FUNC == node->kind, "only function for now");
-
-	*func = (struct qbe_function){
-		.linkage.export   = true,
-		.ident            = node->identifier.sv,
-		.return_type.type = QBE_ABI_WORD,
-	};
-
-
-	return false;
-}
-
-static bool
-_ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok)
+ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok)
 {
 	if (nullptr == node)
 		return *ok;
@@ -119,7 +103,7 @@ _ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, boo
 		};
 		qbe_da_append(&func->body, block);
 
-		return _ast_emit_qbe(node->stmt, m, &func->body, param_2, ok);
+		return ast_emit_qbe(node->stmt, m, &func->body, param_2, ok);
 	}
 	case AST_NODE_STMT_RET:
 	{
@@ -131,9 +115,9 @@ _ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, boo
 
 		block->jmp.kind = QBE_JMP_KIND_RET;
 
-		_ast_emit_qbe(stmt->expr, M_EXPR_RVALUE, body, &block->jmp.value, ok);
+		ast_emit_qbe(stmt->expr, M_EXPR_RVALUE, body, &block->jmp.value, ok);
 
-		return _ast_emit_qbe(stmt->next, 0, body, param_2, ok);
+		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
 	}
 	case AST_NODE_STMT_DECL_VAR:
 	{
@@ -155,19 +139,17 @@ _ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, boo
 
 		if (stmt->expr) {
 			struct qbe_value src = {};
-			if (_ast_emit_qbe(stmt->expr, M_EXPR_RVALUE, body, &src, ok)) {
+			if (ast_emit_qbe(stmt->expr, M_EXPR_RVALUE, body, &src, ok)) {
 				struct qbe_inst inst = {
 					.kind = QBE_INST_KIND_STORE,
 					.dst  = dst,
 					.src  = src,
 				};
 				qbe_da_append(&block->inst, inst);
-			} else {
-				return *ok = false;
 			}
 		}
 
-		return _ast_emit_qbe(stmt->next, 0, body, param_2, ok);
+		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
 	}
 	case AST_NODE_EXPR_VAR:
 	{
@@ -223,7 +205,7 @@ _ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, boo
 		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
 		struct qbe_value src = {};
 
-		_ast_emit_qbe(node->expr, m, body, &src, ok);
+		ast_emit_qbe(node->expr, m, body, &src, ok);
 
 		struct qbe_inst inst = {
 			.kind = QBE_INST_KIND_NEG,
@@ -244,8 +226,8 @@ _ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, boo
 		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
 		struct qbe_value lhs = {}, rhs = {};
 
-		_ast_emit_qbe(node->lhs, m, body, &lhs, ok);
-		_ast_emit_qbe(node->rhs, m, body, &rhs, ok);
+		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, m, body, &rhs, ok);
 
 		struct qbe_inst inst = {
 			.kind = QBE_INST_KIND_ADD,
@@ -267,8 +249,8 @@ _ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, boo
 		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
 		struct qbe_value lhs = {}, rhs = {};
 
-		_ast_emit_qbe(node->lhs, m, body, &lhs, ok);
-		_ast_emit_qbe(node->rhs, m, body, &rhs, ok);
+		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, m, body, &rhs, ok);
 
 		struct qbe_inst inst = {
 			.kind = QBE_INST_KIND_SUB,
@@ -290,8 +272,8 @@ _ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, boo
 		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
 		struct qbe_value lhs = {}, rhs = {};
 
-		_ast_emit_qbe(node->lhs, m, body, &lhs, ok);
-		_ast_emit_qbe(node->rhs, m, body, &rhs, ok);
+		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, m, body, &rhs, ok);
 
 		struct qbe_inst inst = {
 			.kind = QBE_INST_KIND_MUL,
@@ -313,8 +295,8 @@ _ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, boo
 		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
 		struct qbe_value lhs = {}, rhs = {};
 
-		_ast_emit_qbe(node->lhs, m, body, &lhs, ok);
-		_ast_emit_qbe(node->rhs, m, body, &rhs, ok);
+		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, m, body, &rhs, ok);
 
 		struct qbe_inst inst = {
 			.kind = QBE_INST_KIND_DIV,
@@ -397,7 +379,7 @@ main(int argc, const char *argv[argc])
 	struct module module = {};
 	struct qbe_function func = {};
 
-	_ast_emit_qbe(ast_func, 0, &func, nullptr, &(bool){true});
+	ast_emit_qbe(ast_func, 0, &func, nullptr, &(bool){true});
 	qbe_da_append(&module.funcs, func);
 
 	// }}}
