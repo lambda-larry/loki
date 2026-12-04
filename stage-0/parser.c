@@ -22,7 +22,8 @@ parse_expect(struct lex *lexer, struct token *token, enum token_type type, const
 	}
 
 	if (token->type != type) {
-		diag_error(*token, "Expected %s, got {}", expect);
+		if (expect)
+			diag_error(*token, "Expected %s, got {}", expect);
 		return false;
 	}
 
@@ -187,11 +188,13 @@ parse_stmt(struct lex *lex, struct ast_node **ret)
 	switch (token.type) {
 	case TT_KW_RETURN: return parse_stmt_ret(lex, ret);
 	case TT_IDENT:
+
 		stmt = ast_node_alloc(AST_NODE_STMT_DECL_VAR, .lex_begin = lexer);
-		if (!parse_expect(&lexer, &stmt->type_identifier, TT_IDENT, "identifier"))
+		if (!parse_expect(&lexer, &stmt->type_identifier, TT_IDENT, nullptr))
 			goto fail;
-		if (!parse_expect(&lexer, &stmt->identifier, TT_IDENT, "identifier"))
-			goto fail;
+
+		if (!parse_expect(&lexer, &stmt->identifier, TT_IDENT, nullptr))
+			goto try_expr;
 
 		if (!parse_peek(lexer, &token))
 			goto fail;
@@ -209,9 +212,25 @@ parse_stmt(struct lex *lex, struct ast_node **ret)
 		stmt->lex_end = lexer;
 		if (!parse_expect(&lexer, &(struct token){}, TT_SEMICOLON, ";"))
 			goto fail;
-		break;
-	default: goto fail;
+		goto success;
+try_expr:
+		nodes_cnt = node_chkp;
+	default:
+		stmt = ast_node_alloc(AST_NODE_STMT_EXPR, .lex_begin = lexer);
+		struct ast_node *expr = {};
+		if (!parse_expr(&lexer, 0, &expr))
+			goto fail;
+
+		stmt->expr = expr;
+		stmt->lex_end = lexer;
+
+		if (!parse_expect(&lexer, &(struct token){}, TT_SEMICOLON, ";"))
+			goto fail;
+
+		goto success;
 	}
+
+success:
 
 	*lex = lexer;
 	*ret = stmt;

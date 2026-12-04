@@ -39,6 +39,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		}
 		return *ok = true;
 	}
+	case AST_NODE_STMT_EXPR:
+		return analyze_symbol(node->expr, ok);
 	case AST_NODE_EXPR_VAR:
 	{
 		if (!symtab_find_scope_full(node->identifier.sv, &node->symtab)) {
@@ -148,6 +150,15 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 				qbe_da_append(&block->inst, inst);
 			}
 		}
+
+		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
+	}
+	case AST_NODE_STMT_EXPR:
+	{
+		struct ast_node *stmt = node;
+		qbe_da(struct qbe_block) *body = param_1;
+
+		ast_emit_qbe(stmt->expr, M_EXPR_RVALUE, body, &(struct qbe_value){}, ok);
 
 		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
 	}
