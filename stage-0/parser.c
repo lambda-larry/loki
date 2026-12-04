@@ -216,10 +216,12 @@ parse_stmt(struct lex *lex, struct ast_node **ret)
 		if (!parse_expect(&lexer, &(struct token){}, TT_SEMICOLON, ";"))
 			goto fail;
 		goto success;
-try_expr:
-		nodes_cnt = node_chkp;
-		lexer     = *lex;
 	default:
+		if (0) {
+try_expr:
+			nodes_cnt = node_chkp;
+			lexer     = *lex;
+		}
 		stmt = ast_node_alloc(AST_NODE_STMT_EXPR, .lex_begin = lexer);
 		struct ast_node *expr = {};
 		if (!parse_expr(&lexer, 0, &expr))
