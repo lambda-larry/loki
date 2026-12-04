@@ -106,6 +106,7 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 		goto fail;
 
 	static const bool is_op_bin[TT_LAST] = {
+		[TT_EQUAL]    = true,
 		[TT_PLUS]     = true,
 		[TT_MINUS]    = true,
 		[TT_ASTERISK] = true,
@@ -113,6 +114,7 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 	};
 
 	static const int op_prec[TT_LAST] = {
+		[TT_EQUAL]    = 05,
 		[TT_PLUS]     = 10,
 		[TT_MINUS]    = 10,
 		[TT_ASTERISK] = 20,
@@ -123,6 +125,7 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 	parse_peek(lexer, &token);
 	while (parse_peek(lexer, &token) && is_op_bin[token.type] && op_prec[token.type] >= precedence) {
 		static const enum ast_node_kind tok_to_ast[TT_LAST] = {
+			[TT_EQUAL]    = AST_NODE_EXPR_BIN_ASS,
 			[TT_PLUS]     = AST_NODE_EXPR_BIN_ADD,
 			[TT_MINUS]    = AST_NODE_EXPR_BIN_SUB,
 			[TT_ASTERISK] = AST_NODE_EXPR_BIN_MUL,
