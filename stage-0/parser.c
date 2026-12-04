@@ -215,6 +215,7 @@ parse_stmt(struct lex *lex, struct ast_node **ret)
 		goto success;
 try_expr:
 		nodes_cnt = node_chkp;
+		lexer     = *lex;
 	default:
 		stmt = ast_node_alloc(AST_NODE_STMT_EXPR, .lex_begin = lexer);
 		struct ast_node *expr = {};
