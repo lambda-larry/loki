@@ -270,6 +270,7 @@ struct qbe_value {
 
 struct qbe_label {
 	struct qbe_sv name;
+	i32 id;
 };
 
 enum qbe_jmp_kind

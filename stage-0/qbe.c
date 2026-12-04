@@ -28,7 +28,9 @@ qbe_emit_linkage(FILE *f, struct qbe_linkage linkage)
 extern void
 qbe_emit_label(FILE *f, struct qbe_label label)
 {
-	fprintf(f, "@%.*s\n", (int)label.name.length, label.name.s);
+	fprintf(f, "@%.*s", (int)label.name.length, label.name.s);
+	if (label.id)
+		fprintf(f, ".%i", label.id);
 }
 
 extern void
@@ -143,6 +145,7 @@ extern void
 qbe_emit_block(FILE *f, const struct qbe_block *block, struct qbe_abitype return_type)
 {
 	qbe_emit_label(f, block->label);
+	fprintf(f, "\n");
 
 	for (size_t i = 0; i < block->inst.count; i++)
 		qbe_emit_inst(f, &block->inst.data[i]);

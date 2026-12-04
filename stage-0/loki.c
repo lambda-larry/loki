@@ -17,16 +17,13 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_NONE: lk_assert(false, "unreachable code");
 	case AST_NODE_DECL_FUNC:
 		symtab_enter();
-		for (struct ast_node **stmt_head = &node->stmt; *stmt_head; stmt_head = &(*stmt_head)->next) {
-			if (analyze_symbol(*stmt_head, ok))
-				continue;
-
-			goto fail;
-		}
+		analyze_symbol(node->stmt, ok);
 		symtab_close();
 		goto ok;
 	case AST_NODE_STMT_RET:
-		return analyze_symbol(node->expr, ok);
+		analyze_symbol(node->expr, ok);
+		analyze_symbol(node->next, ok);
+		return *ok;
 	case AST_NODE_STMT_DECL_VAR:
 	{
 		struct symtab *symtab = {};
@@ -37,10 +34,21 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		} else {
 			node->symtab = symtab_insert(node->identifier);
 		}
-		return *ok = true;
+		analyze_symbol(node->next, ok);
+		return *ok;
 	}
 	case AST_NODE_STMT_EXPR:
-		return analyze_symbol(node->expr, ok);
+		analyze_symbol(node->expr, ok);
+		analyze_symbol(node->next, ok);
+		return *ok;
+	case AST_NODE_STMT_IF:
+	{
+		analyze_symbol(node->cond, ok);
+		analyze_symbol(node->t_stmt, ok);
+		analyze_symbol(node->f_stmt, ok);
+		analyze_symbol(node->next, ok);
+		return *ok;
+	}
 	case AST_NODE_EXPR_VAR:
 	{
 		if (!symtab_find_scope_full(node->identifier.sv, &node->symtab)) {
@@ -160,6 +168,48 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		qbe_da(struct qbe_block) *body = param_1;
 
 		ast_emit_qbe(stmt->expr, M_EXPR_RVALUE, body, &(struct qbe_value){}, ok);
+
+		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
+	}
+	case AST_NODE_STMT_IF:
+	{
+		struct ast_node *stmt = node;
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_jmp old_jmp = block->jmp;
+
+		static i32 g_if_cnt;
+		g_if_cnt++;
+		struct qbe_label lbl_cond = { .id = g_if_cnt, .name = sv_c("if_cond") };
+		struct qbe_label lbl_true = { .id = g_if_cnt, .name = sv_c("if_true") };
+		struct qbe_label lbl_done = { .id = g_if_cnt, .name = sv_c("if_done") };
+
+
+		block->jmp.kind    = QBE_JMP_KIND_JMP;
+		block->jmp.success = lbl_cond;
+
+		struct qbe_block if_cond = {
+			.label       = lbl_cond,
+			.jmp.kind    = QBE_JMP_KIND_JNZ,
+			.jmp.success = lbl_true,
+			.jmp.failure = lbl_done,
+		};
+		struct qbe_block if_true = {
+			.label       = lbl_true,
+			.jmp.kind    = QBE_JMP_KIND_JMP,
+			.jmp.success = lbl_done,
+		};
+		struct qbe_block if_done = {
+			.label = lbl_done,
+			.jmp   = old_jmp,
+		};
+		qbe_da_append(body, if_cond);
+		struct qbe_block *cond_block = &body->data[body->count - 1];
+		ast_emit_qbe(stmt->cond, M_EXPR_RVALUE, body, &cond_block->jmp.value, ok);
+
+		qbe_da_append(body, if_true);
+		ast_emit_qbe(stmt->t_stmt, m, body, param_2, ok);
+		qbe_da_append(body, if_done);
 
 		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
 	}

@@ -88,6 +88,7 @@ lex_start:
 	  "/*"          {             goto lex_comment;    }
 
 	  "return" { return RET(TT_KW_RETURN); }
+	  "if"     { return RET(TT_KW_IF);     }
 
 
 	  hex = [0-9a-fA-F];
