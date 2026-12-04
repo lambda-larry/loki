@@ -198,18 +198,10 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 	{
 		lk_assert(M_EXPR_RVALUE == m, "can only have literal as rvalue");
 
-		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
-		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
-		struct qbe_inst inst = {
-			.kind = QBE_INST_KIND_COPY,
-			.dst  = *ret = dst,
-			.src  = qbe_value_decimal(QBE_BT_WORD, 0),
-		};
-		*ok = sv_parse_i64(node->literal.sv, &inst.src.constant.i64);
-		qbe_da_append(&block->inst, inst);
-
+		struct qbe_value dst = qbe_value_decimal(QBE_BT_WORD, 0);
+		*ok = sv_parse_i64(node->literal.sv, &dst.constant.i64);
+		*ret = dst;
 		return *ok;
 	}
 	case AST_NODE_EXPR_UN_NEG:
