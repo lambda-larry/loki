@@ -28,25 +28,25 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_STMT_RET:
 		return analyze_symbol(node->expr, ok);
 	case AST_NODE_STMT_DECL_VAR:
-		{
-			struct symtab *symtab = {};
-			if (symtab_find_scope_local(node->identifier.sv, &symtab)) {
-				diag_error(node->identifier, "variable {} already declared");
-				diag_note(symtab->token, "duplicated declaration is here");
-				goto fail;
-			} else {
-				node->symtab = symtab_insert(node->identifier);
-			}
-			return *ok = true;
+	{
+		struct symtab *symtab = {};
+		if (symtab_find_scope_local(node->identifier.sv, &symtab)) {
+			diag_error(node->identifier, "variable {} already declared");
+			diag_note(symtab->token, "duplicated declaration is here");
+			goto fail;
+		} else {
+			node->symtab = symtab_insert(node->identifier);
 		}
+		return *ok = true;
+	}
 	case AST_NODE_EXPR_VAR:
-		{
-			if (!symtab_find_scope_full(node->identifier.sv, &node->symtab)) {
-				diag_error(node->identifier, "variable {} not declared");
-				goto fail;
-			}
-			goto ok;
+	{
+		if (!symtab_find_scope_full(node->identifier.sv, &node->symtab)) {
+			diag_error(node->identifier, "variable {} not declared");
+			goto fail;
 		}
+		goto ok;
+	}
 	case AST_NODE_EXPR_LIT_NUM:
 		goto ok;
 	case AST_NODE_EXPR_UN_NEG:
