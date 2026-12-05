@@ -203,6 +203,28 @@ parse_stmt_if(struct lex *lex, struct ast_node **ret)
 			if (!parse_stmt(&lexer, stmt_head))
 				goto fail;
 		parse_advance(&lexer);
+
+		if (!parse_peek(lexer, &token))
+			goto fail;
+
+		if (TT_KW_ELSE == token.type) {
+			parse_advance(&lexer);
+
+			if (!parse_peek(lexer, &token))
+				goto fail;
+			if (TT_KW_IF == token.type) {
+				if (!parse_stmt_if(&lexer, &if_ret->f_stmt))
+					goto fail;
+			} else if (TT_LBRACE == token.type) {
+				parse_advance(&lexer);
+				struct ast_node **stmt_head = &if_ret->f_stmt;
+				for (struct token token; parse_peek(lexer, &token) && TT_RBRACE != token.type; stmt_head = &(*stmt_head)->next, if_ret->lex_end = lexer)
+					if (!parse_stmt(&lexer, stmt_head))
+						goto fail;
+				parse_advance(&lexer);
+			}
+		}
+
 	}
 
 

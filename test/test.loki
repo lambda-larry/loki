@@ -4,11 +4,13 @@ i32 main()
 	i32 j = 2;
 	i = (j = 40) + 3;
 
-	if 1 {
+	if 0 {
 		i = 0;
 		if 2 {
 			j = 0;
 		}
+	} else if 0 {
+		i = 1;
 	}
 
 	return i + j;

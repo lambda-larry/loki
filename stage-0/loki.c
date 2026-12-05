@@ -182,7 +182,10 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		g_if_cnt++;
 		struct qbe_label lbl_cond = { .id = g_if_cnt, .name = sv_c("if_cond") };
 		struct qbe_label lbl_true = { .id = g_if_cnt, .name = sv_c("if_true") };
+		struct qbe_label lbl_else = { .id = g_if_cnt, .name = sv_c("if_else") };
 		struct qbe_label lbl_done = { .id = g_if_cnt, .name = sv_c("if_done") };
+
+		lbl_else = stmt->f_stmt ? lbl_else : lbl_done;
 
 
 		block->jmp.kind    = QBE_JMP_KIND_JMP;
@@ -192,10 +195,15 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.label       = lbl_cond,
 			.jmp.kind    = QBE_JMP_KIND_JNZ,
 			.jmp.success = lbl_true,
-			.jmp.failure = lbl_done,
+			.jmp.failure = lbl_else,
 		};
 		struct qbe_block if_true = {
 			.label       = lbl_true,
+			.jmp.kind    = QBE_JMP_KIND_JMP,
+			.jmp.success = lbl_done,
+		};
+		struct qbe_block if_else = {
+			.label       = lbl_else,
 			.jmp.kind    = QBE_JMP_KIND_JMP,
 			.jmp.success = lbl_done,
 		};
@@ -209,6 +217,10 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		qbe_da_append(body, if_true);
 		ast_emit_qbe(stmt->t_stmt, m, body, param_2, ok);
+		if (stmt->f_stmt) {
+			qbe_da_append(body, if_else);
+			ast_emit_qbe(stmt->f_stmt, m, body, param_2, ok);
+		}
 		qbe_da_append(body, if_done);
 
 		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
