@@ -19,7 +19,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		symtab_enter();
 		analyze_symbol(node->stmt, ok);
 		symtab_close();
-		goto ok;
+		return *ok;
 	case AST_NODE_STMT_RET:
 		analyze_symbol(node->expr, ok);
 		analyze_symbol(node->next, ok);
@@ -44,8 +44,12 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_STMT_IF:
 	{
 		analyze_symbol(node->cond, ok);
+		symtab_enter();
 		analyze_symbol(node->t_stmt, ok);
+		symtab_close();
+		symtab_enter();
 		analyze_symbol(node->f_stmt, ok);
+		symtab_close();
 		analyze_symbol(node->next, ok);
 		return *ok;
 	}

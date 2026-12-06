@@ -1,10 +1,31 @@
 #include "loki.h"
 #include "lex.h"
 
-struct symtab *g_symtab_parent;
-struct symtab *g_symtab_current;
+
+//
+// [ ]: node
+//  x : null
+//
+// [ ] <-+
+//       |
+// x <- [ ] <- [ ] <- [ ] <- [ ] <-+
+//                                 |
+//                           x <- [ ] <- [ ] <- [ ] <- [ ]
+//
+//
+
+//
+//
+// [ ] <-+
+//       |
+//      [ ] <-+
+//            |                    |
+//           [ ] <- [ ] <- [ ] <- [ ]
+//
+
+size_t g_symtab_entries_cnt = 1;
+struct symtab *g_symtab_current = &g_symtab_entries[0];
 struct symtab g_symtab_entries[1024];
-size_t g_symtab_entries_cnt;
 
 extern struct symtab *
 symtab_alloc(void)
@@ -15,22 +36,22 @@ symtab_alloc(void)
 extern void
 symtab_enter(void)
 {
-	g_symtab_parent  = g_symtab_current;
-	g_symtab_current = nullptr;
+	struct symtab *current = symtab_alloc();
+	current->parent = g_symtab_current;
+	g_symtab_current = current;
 }
 
 extern void
 symtab_close(void)
 {
-	g_symtab_current = g_symtab_parent;
-	g_symtab_parent  = g_symtab_current ? g_symtab_current->parent : nullptr;
+	g_symtab_current = g_symtab_current->parent;
 }
 
 extern struct symtab *
 symtab_insert(struct token token)
 {
 	struct symtab *symtab = symtab_alloc();
-	symtab->parent   = g_symtab_parent;
+	symtab->parent   = g_symtab_current->parent;
 	symtab->symbol   = token.sv;
 	symtab->token    = token;
 	symtab->prev     = g_symtab_current;

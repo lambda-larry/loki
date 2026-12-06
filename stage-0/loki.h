@@ -104,7 +104,7 @@ extern struct symtab *g_symtab_current;
 extern struct symtab g_symtab_entries[1024];
 extern size_t g_symtab_entries_cnt;
 
-extern struct symtab * symtab_alloc(void);
+extern struct symtab *symtab_alloc(void);
 extern void symtab_enter(void);
 extern void symtab_close(void);
 
