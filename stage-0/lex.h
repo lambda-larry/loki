@@ -11,6 +11,7 @@ enum token_type : int16_t
 	TT_LIT_NUM,
 	TT_IDENT,
 	TT_EQUALEQUAL,
+	TT_BANGEQUAL,
 	TT_EQUAL,
 	TT_PLUS,
 	TT_MINUS,

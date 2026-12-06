@@ -311,6 +311,7 @@ enum qbe_inst_kind
 	QBE_INST_KIND_COPY,
 	QBE_INST_KIND_NEG,
 	QBE_INST_KIND_CEQ,
+	QBE_INST_KIND_CNE,
 };
 
 struct qbe_inst {

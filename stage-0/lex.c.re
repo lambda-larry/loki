@@ -105,6 +105,7 @@ lex_start:
 	  [_a-zA-Z][0-9a-zA-Z_]* { return RET(TT_IDENT); }
 
 	  "==" { return RET(TT_EQUALEQUAL); }
+	  "!=" { return RET(TT_BANGEQUAL);  }
 	  "="  { return RET(TT_EQUAL);      }
 	  "+"  { return RET(TT_PLUS);       }
 	  "-"  { return RET(TT_MINUS);      }
