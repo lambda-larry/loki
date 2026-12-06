@@ -72,7 +72,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_EXPR_BIN_MUL:
 	case AST_NODE_EXPR_BIN_DIV:
 		analyze_symbol(node->lhs, ok);
-		return analyze_symbol(node->rhs, ok);
+		analyze_symbol(node->rhs, ok);
+		return *ok;
 	case AST_NODE_LAST: lk_assert(false, "unreachable code");
 	}
 	lk_unreachable();
