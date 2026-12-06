@@ -138,6 +138,16 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 		qbe_emit_value(f, inst->src);
 		fprintf(f, "\n");
 		break;
+	case QBE_INST_KIND_CEQ:
+		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c ceq%c ", QBE_BT_WORD, (int)inst->lhs.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
 	}
 }
 

@@ -310,6 +310,7 @@ enum qbe_inst_kind
 	QBE_INST_KIND_DIV,
 	QBE_INST_KIND_COPY,
 	QBE_INST_KIND_NEG,
+	QBE_INST_KIND_CEQ,
 };
 
 struct qbe_inst {
