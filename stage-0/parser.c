@@ -259,7 +259,7 @@ parse_stmt_if(struct lex *lex, struct ast_node **ret)
 	default: goto fail;
 	case TT_KW_IF:
 		parse_advance(&lexer);
-		if (!parse_expr(&lexer, 0, &if_ret->cond))
+		if (!parse_expr(&lexer, 0, &if_ret->expr_cond))
 			goto fail;
 
 		if (!parse_stmt_list(&lexer, &if_ret->t_stmt))
@@ -313,7 +313,7 @@ parse_stmt_loop(struct lex *lex, struct ast_node **ret)
 	default: goto fail;
 	case TT_KW_LOOP:
 		parse_advance(&lexer);
-		if (!parse_expr(&lexer, 0, &loop_ret->cond))
+		if (!parse_expr(&lexer, 0, &loop_ret->expr_cond))
 			goto fail;
 
 		if (!parse_stmt_list(&lexer, &loop_ret->t_stmt))

@@ -165,7 +165,7 @@ struct ast_node {
 	struct token literal;
 
 	// if/else/loop
-	struct ast_node *cond;
+	struct ast_node *expr_cond;
 	struct ast_node *t_stmt;
 	struct ast_node *f_stmt;
 

@@ -50,7 +50,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		return *ok;
 	case AST_NODE_STMT_IF:
 	{
-		analyze_symbol(node->cond, ok);
+		analyze_symbol(node->expr_cond, ok);
 		analyze_symbol(node->t_stmt, ok);
 		analyze_symbol(node->f_stmt, ok);
 		analyze_symbol(node->next, ok);
@@ -58,7 +58,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	}
 	case AST_NODE_STMT_LOOP:
 	{
-		analyze_symbol(node->cond, ok);
+		analyze_symbol(node->expr_cond, ok);
 		analyze_symbol(node->t_stmt, ok);
 		analyze_symbol(node->f_stmt, ok);
 		analyze_symbol(node->next, ok);
@@ -247,7 +247,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.jmp   = old_jmp,
 		};
 		qbe_da_append(body, if_cond);
-		ast_emit_qbe(stmt->cond, M_EXPR_RVALUE, body, &last_block(body)->jmp.value, ok);
+		ast_emit_qbe(stmt->expr_cond, M_EXPR_RVALUE, body, &last_block(body)->jmp.value, ok);
 
 		qbe_da_append(body, if_true);
 		ast_emit_qbe(stmt->t_stmt, m, body, param_2, ok);
@@ -299,7 +299,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.jmp   = old_jmp,
 		};
 		qbe_da_append(body, loop_cond);
-		ast_emit_qbe(stmt->cond, M_EXPR_RVALUE, body, &last_block(body)->jmp.value, ok);
+		ast_emit_qbe(stmt->expr_cond, M_EXPR_RVALUE, body, &last_block(body)->jmp.value, ok);
 
 		qbe_da_append(body, loop_true);
 		ast_emit_qbe(stmt->t_stmt, m, body, param_2, ok);
