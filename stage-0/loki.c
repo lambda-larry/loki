@@ -22,6 +22,12 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		analyze_symbol(node->stmt, ok);
 		symtab_close();
 		return *ok;
+	case AST_NODE_STMT_LIST:
+		symtab_enter();
+		analyze_symbol(node->stmt, ok);
+		symtab_close();
+		analyze_symbol(node->next, ok);
+		return *ok;
 	case AST_NODE_STMT_RET:
 		analyze_symbol(node->expr, ok);
 		analyze_symbol(node->next, ok);
@@ -137,6 +143,13 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		qbe_da_append(&func->body, block);
 
 		return ast_emit_qbe(node->stmt, m, &func->body, param_2, ok);
+	}
+	case AST_NODE_STMT_LIST:
+	{
+		struct ast_node *stmt = node;
+		qbe_da(struct qbe_block) *body = param_1;
+		ast_emit_qbe(stmt->stmt, 0, body, param_2, ok);
+		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
 	}
 	case AST_NODE_STMT_RET:
 	{
