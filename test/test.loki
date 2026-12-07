@@ -4,9 +4,9 @@ i32 main()
 	i32 j = 2;
 
 	i = 2 + 1;
+	loop i
 	{
-		i32 i = 10;
-		i = 4 + 5;
+		i = i - 1;
 	}
 
 	return i + j;

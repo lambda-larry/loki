@@ -38,6 +38,7 @@ enum token_type : int16_t
 	TT_KW_RETURN,
 	TT_KW_IF,
 	TT_KW_ELSE,
+	TT_KW_LOOP,
 	TT_LAST,
 };
 

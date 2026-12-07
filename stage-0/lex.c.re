@@ -90,6 +90,7 @@ lex_start:
 	  "return" { return RET(TT_KW_RETURN); }
 	  "if"     { return RET(TT_KW_IF);     }
 	  "else"   { return RET(TT_KW_ELSE);   }
+	  "loop"   { return RET(TT_KW_LOOP);   }
 
 
 	  hex = [0-9a-fA-F];

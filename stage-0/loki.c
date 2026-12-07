@@ -56,6 +56,14 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		analyze_symbol(node->next, ok);
 		return *ok;
 	}
+	case AST_NODE_STMT_LOOP:
+	{
+		analyze_symbol(node->cond, ok);
+		analyze_symbol(node->t_stmt, ok);
+		analyze_symbol(node->f_stmt, ok);
+		analyze_symbol(node->next, ok);
+		return *ok;
+	}
 	case AST_NODE_EXPR_VAR:
 	{
 		if (!symtab_find_scope_full(node->identifier.sv, &node->symtab)) {
@@ -248,6 +256,58 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			ast_emit_qbe(stmt->f_stmt, m, body, param_2, ok);
 		}
 		qbe_da_append(body, if_done);
+
+		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
+	}
+	case AST_NODE_STMT_LOOP:
+	{
+		struct ast_node *stmt = node;
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_jmp old_jmp = last_block(body)->jmp;
+
+		static i32 g_loop_cnt;
+		g_loop_cnt++;
+		struct qbe_label lbl_cond = { .id = g_loop_cnt, .name = sv_c("loop_cond") };
+		struct qbe_label lbl_true = { .id = g_loop_cnt, .name = sv_c("loop_true") };
+		struct qbe_label lbl_else = { .id = g_loop_cnt, .name = sv_c("loop_else") };
+		struct qbe_label lbl_done = { .id = g_loop_cnt, .name = sv_c("loop_done") };
+
+		lbl_else = stmt->f_stmt ? lbl_else : lbl_done;
+
+
+		last_block(body)->jmp.kind    = QBE_JMP_KIND_JMP;
+		last_block(body)->jmp.success = lbl_cond;
+
+		struct qbe_block loop_cond = {
+			.label       = lbl_cond,
+			.jmp.kind    = QBE_JMP_KIND_JNZ,
+			.jmp.success = lbl_true,
+			.jmp.failure = lbl_else,
+		};
+		struct qbe_block loop_true = {
+			.label       = lbl_true,
+			.jmp.kind    = QBE_JMP_KIND_JMP,
+			.jmp.success = lbl_cond,
+		};
+		struct qbe_block loop_else = {
+			.label       = lbl_else,
+			.jmp.kind    = QBE_JMP_KIND_JMP,
+			.jmp.success = lbl_done,
+		};
+		struct qbe_block loop_done = {
+			.label = lbl_done,
+			.jmp   = old_jmp,
+		};
+		qbe_da_append(body, loop_cond);
+		ast_emit_qbe(stmt->cond, M_EXPR_RVALUE, body, &last_block(body)->jmp.value, ok);
+
+		qbe_da_append(body, loop_true);
+		ast_emit_qbe(stmt->t_stmt, m, body, param_2, ok);
+		if (stmt->f_stmt) {
+			qbe_da_append(body, loop_else);
+			ast_emit_qbe(stmt->f_stmt, m, body, param_2, ok);
+		}
+		qbe_da_append(body, loop_done);
 
 		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
 	}

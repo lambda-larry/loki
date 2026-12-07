@@ -276,6 +276,9 @@ parse_stmt_if(struct lex *lex, struct ast_node **ret)
 			if (TT_KW_IF == token.type) {
 				if (!parse_stmt_if(&lexer, &if_ret->f_stmt))
 					goto fail;
+			} else if (TT_KW_LOOP == token.type) {
+				if (!parse_stmt_loop(&lexer, &if_ret->f_stmt))
+					goto fail;
 			} else if (TT_LBRACE == token.type) {
 				if (!parse_stmt_list(&lexer, &if_ret->f_stmt))
 					goto fail;
@@ -287,6 +290,59 @@ parse_stmt_if(struct lex *lex, struct ast_node **ret)
 
 	*lex = lexer;
 	*ret = if_ret;
+	return true;
+
+fail:
+	nodes_cnt = node_chkp;
+	*ret = nullptr;
+	return false;
+}
+
+extern bool
+parse_stmt_loop(struct lex *lex, struct ast_node **ret)
+{
+	size_t node_chkp = nodes_cnt;
+	struct lex lexer = *lex;
+	struct ast_node *loop_ret = ast_node_alloc(AST_NODE_STMT_LOOP, .lex_begin = lexer);
+
+	struct token token = {};
+	if (!parse_peek(lexer, &token))
+		goto fail;
+
+	switch (token.type) {
+	default: goto fail;
+	case TT_KW_LOOP:
+		parse_advance(&lexer);
+		if (!parse_expr(&lexer, 0, &loop_ret->cond))
+			goto fail;
+
+		if (!parse_stmt_list(&lexer, &loop_ret->t_stmt))
+			goto fail;
+
+		if (!parse_peek(lexer, &token))
+			goto fail;
+
+		if (TT_KW_ELSE == token.type) {
+			parse_advance(&lexer);
+
+			if (!parse_peek(lexer, &token))
+				goto fail;
+			if (TT_KW_IF == token.type) {
+				if (!parse_stmt_if(&lexer, &loop_ret->f_stmt))
+					goto fail;
+			} else if (TT_KW_LOOP == token.type) {
+				if (!parse_stmt_loop(&lexer, &loop_ret->f_stmt))
+					goto fail;
+			} else if (TT_LBRACE == token.type) {
+				if (!parse_stmt_list(&lexer, &loop_ret->f_stmt))
+					goto fail;
+			}
+		}
+
+	}
+
+	*lex = lexer;
+	*ret = loop_ret;
 	return true;
 
 fail:
@@ -341,6 +397,7 @@ parse_stmt(struct lex *lex, struct ast_node **ret)
 	case TT_LBRACE:    return parse_stmt_list(lex, ret);
 	case TT_KW_RETURN: return parse_stmt_ret(lex, ret);
 	case TT_KW_IF:     return parse_stmt_if(lex, ret);
+	case TT_KW_LOOP:   return parse_stmt_loop(lex, ret);
 	case TT_IDENT:
 
 		stmt = ast_node_alloc(AST_NODE_STMT_DECL_VAR, .lex_begin = lexer);

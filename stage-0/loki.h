@@ -122,6 +122,7 @@ enum ast_node_kind
 	AST_NODE_STMT_DECL_VAR,
 	AST_NODE_STMT_EXPR,
 	AST_NODE_STMT_IF,
+	AST_NODE_STMT_LOOP,
 	AST_NODE_EXPR_VAR,
 	AST_NODE_EXPR_LIT_NUM,
 	AST_NODE_EXPR_UN_NEG,
@@ -163,7 +164,7 @@ struct ast_node {
 	// literal
 	struct token literal;
 
-	// if
+	// if/else/loop
 	struct ast_node *cond;
 	struct ast_node *t_stmt;
 	struct ast_node *f_stmt;
@@ -179,6 +180,7 @@ struct ast_node {
 };
 
 extern bool parse_decl_func(struct lex *lex, struct ast_node **ret);
+extern bool parse_stmt_loop(struct lex *lex, struct ast_node **ret);
 extern bool parse_stmt_list(struct lex *lex, struct ast_node **ret);
 extern bool parse_stmt_ret(struct lex *lex, struct ast_node **ret);
 extern bool parse_stmt(struct lex *lex, struct ast_node **ret);
