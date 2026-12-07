@@ -172,7 +172,7 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
 		fprintf(f, "\t");
 		qbe_emit_value(f, inst->dst);
-		fprintf(f, " =%c cslt %c ", QBE_BT_WORD, (int)inst->lhs.type);
+		fprintf(f, " =%c cslt%c ", QBE_BT_WORD, (int)inst->lhs.type);
 		qbe_emit_value(f, inst->lhs);
 		fprintf(f, ", ");
 		qbe_emit_value(f, inst->rhs);
@@ -182,7 +182,7 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
 		fprintf(f, "\t");
 		qbe_emit_value(f, inst->dst);
-		fprintf(f, " =%c csge %c ", QBE_BT_WORD, (int)inst->lhs.type);
+		fprintf(f, " =%c csge%c ", QBE_BT_WORD, (int)inst->lhs.type);
 		qbe_emit_value(f, inst->lhs);
 		fprintf(f, ", ");
 		qbe_emit_value(f, inst->rhs);
@@ -192,7 +192,7 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
 		fprintf(f, "\t");
 		qbe_emit_value(f, inst->dst);
-		fprintf(f, " =%c csgt %c ", QBE_BT_WORD, (int)inst->lhs.type);
+		fprintf(f, " =%c csgt%c ", QBE_BT_WORD, (int)inst->lhs.type);
 		qbe_emit_value(f, inst->lhs);
 		fprintf(f, ", ");
 		qbe_emit_value(f, inst->rhs);
@@ -202,7 +202,7 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
 		fprintf(f, "\t");
 		qbe_emit_value(f, inst->dst);
-		fprintf(f, " =%c cule %c ", QBE_BT_WORD, (int)inst->lhs.type);
+		fprintf(f, " =%c cule%c ", QBE_BT_WORD, (int)inst->lhs.type);
 		qbe_emit_value(f, inst->lhs);
 		fprintf(f, ", ");
 		qbe_emit_value(f, inst->rhs);
@@ -212,7 +212,7 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
 		fprintf(f, "\t");
 		qbe_emit_value(f, inst->dst);
-		fprintf(f, " =%c cult %c ", QBE_BT_WORD, (int)inst->lhs.type);
+		fprintf(f, " =%c cult%c ", QBE_BT_WORD, (int)inst->lhs.type);
 		qbe_emit_value(f, inst->lhs);
 		fprintf(f, ", ");
 		qbe_emit_value(f, inst->rhs);
@@ -222,7 +222,7 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
 		fprintf(f, "\t");
 		qbe_emit_value(f, inst->dst);
-		fprintf(f, " =%c cuge %c ", QBE_BT_WORD, (int)inst->lhs.type);
+		fprintf(f, " =%c cuge%c ", QBE_BT_WORD, (int)inst->lhs.type);
 		qbe_emit_value(f, inst->lhs);
 		fprintf(f, ", ");
 		qbe_emit_value(f, inst->rhs);
