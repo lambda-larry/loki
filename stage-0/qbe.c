@@ -277,7 +277,21 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 		qbe_emit_value(f, inst->rhs);
 		fprintf(f, "\n");
 		break;
+	case QBE_INST_KIND_PHI:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c phi ", (int)inst->dst.type);
 
+		for (size_t i = 0; i < inst->phi.count; i++) {
+			qbe_emit_label(f, inst->phi.data[i].label);
+			fprintf(f, " ");
+			qbe_emit_value(f, inst->phi.data[i].value);
+			if (i + 1 < inst->phi.count)
+				fprintf(f, ", ");
+		}
+
+		fprintf(f, "\n");
+		break;
 	}
 }
 

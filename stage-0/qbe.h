@@ -1,6 +1,5 @@
 #pragma once
 
-// TODO: Missing PHI instruction
 // TODO: Implement instructions
 
 #include <stdbool.h>
@@ -323,6 +322,7 @@ enum qbe_inst_kind
 	QBE_INST_KIND_CULT,
 	QBE_INST_KIND_CUGE,
 	QBE_INST_KIND_CUGT,
+	QBE_INST_KIND_PHI,
 };
 
 struct qbe_inst {
@@ -341,6 +341,10 @@ struct qbe_inst {
 			struct qbe_value size;
 			u32 alignment;
 		};
+		qbe_da(struct {
+			struct qbe_label label;
+			struct qbe_value value;
+		}) phi;
 	};
 };
 
