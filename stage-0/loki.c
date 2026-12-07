@@ -71,6 +71,9 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_EXPR_BIN_SUB:
 	case AST_NODE_EXPR_BIN_MUL:
 	case AST_NODE_EXPR_BIN_DIV:
+	case AST_NODE_EXPR_BIN_BAND:
+	case AST_NODE_EXPR_BIN_BOR:
+	case AST_NODE_EXPR_BIN_BXOR:
 	case AST_NODE_EXPR_BIN_EQ:
 	case AST_NODE_EXPR_BIN_NE:
 	case AST_NODE_EXPR_BIN_SLE:
@@ -416,6 +419,75 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		return *ok;
 	}
+	case AST_NODE_EXPR_BIN_BOR:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have bitwise or as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_value lhs = {}, rhs = {};
+
+		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, m, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_BOR,
+			.dst  = *ret = dst,
+			.lhs  = lhs,
+			.rhs  = rhs,
+		};
+		qbe_da_append(&block->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_BAND:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have bitwise and as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_value lhs = {}, rhs = {};
+
+		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, m, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_BAND,
+			.dst  = *ret = dst,
+			.lhs  = lhs,
+			.rhs  = rhs,
+		};
+		qbe_da_append(&block->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_BXOR:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have bitwise xor as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_value lhs = {}, rhs = {};
+
+		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, m, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_BXOR,
+			.dst  = *ret = dst,
+			.lhs  = lhs,
+			.rhs  = rhs,
+		};
+		qbe_da_append(&block->inst, inst);
+
+		return *ok;
+	}
 	case AST_NODE_EXPR_BIN_EQ:
 	{
 		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
@@ -461,30 +533,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		qbe_da_append(&block->inst, inst);
 
 		return *ok;
-	}
-#define CMP_MACRO(AST_TYPE, QBE_TYPE) \
-	case AST_NODE_EXPR_BIN_ ## AST_TYPE: \
-	{ \
-		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue"); \
- \
-		qbe_da(struct qbe_block) *body = param_1; \
-		struct qbe_value *ret = param_2; \
-		struct qbe_block *block = &body->data[body->count - 1]; \
-		struct qbe_value lhs = {}, rhs = {}; \
- \
-		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok); \
-		ast_emit_qbe(node->rhs, M_EXPR_RVALUE, body, &rhs, ok); \
- \
-		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id); \
-		struct qbe_inst inst = { \
-			.kind = QBE_INST_KIND_ ## QBE_TYPE, \
-			.dst  = *ret = dst, \
-			.lhs  = lhs, \
-			.rhs  = rhs, \
-		}; \
-		qbe_da_append(&block->inst, inst); \
- \
-		return *ok; \
 	}
 	case AST_NODE_EXPR_BIN_SLE:
 	{

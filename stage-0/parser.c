@@ -108,6 +108,9 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 	static const bool is_op_bin[TT_LAST] = {
 		[TT_EQUALEQUAL]     = true,
 		[TT_BANGEQUAL]      = true,
+		[TT_AMP]            = true,
+		[TT_BAR]            = true,
+		[TT_CARET]          = true,
 		[TT_LT_EQUAL_MINUS] = true,
 		[TT_LT_EQUAL_PLUS]  = true,
 		[TT_GT_EQUAL_MINUS] = true,
@@ -126,6 +129,9 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 	static const bool is_left_assoc[TT_LAST] = {
 		[TT_EQUALEQUAL]     = true,
 		[TT_BANGEQUAL]      = true,
+		[TT_AMP]            = true,
+		[TT_BAR]            = true,
+		[TT_CARET]          = true,
 		[TT_LT_EQUAL_MINUS] = true,
 		[TT_LT_EQUAL_PLUS]  = true,
 		[TT_GT_EQUAL_MINUS] = true,
@@ -142,26 +148,32 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 
 	static const int op_prec[TT_LAST] = {
 		[TT_EQUAL]          = 05,
-		[TT_EQUALEQUAL]     = 10,
-		[TT_BANGEQUAL]      = 10,
-		[TT_LT_EQUAL_MINUS] = 15,
-		[TT_LT_EQUAL_PLUS]  = 15,
-		[TT_GT_EQUAL_MINUS] = 15,
-		[TT_GT_EQUAL_PLUS]  = 15,
-		[TT_GT_MINUS]       = 15,
-		[TT_GT_PLUS]        = 15,
-		[TT_LT_MINUS]       = 15,
-		[TT_LT_PLUS]        = 15,
-		[TT_PLUS]           = 20,
-		[TT_MINUS]          = 20,
-		[TT_ASTERISK]       = 30,
-		[TT_SLASH]          = 30,
+		[TT_BAR]            = 10,
+		[TT_CARET]          = 20,
+		[TT_AMP]            = 30,
+		[TT_EQUALEQUAL]     = 40,
+		[TT_BANGEQUAL]      = 40,
+		[TT_LT_EQUAL_MINUS] = 45,
+		[TT_LT_EQUAL_PLUS]  = 45,
+		[TT_GT_EQUAL_MINUS] = 45,
+		[TT_GT_EQUAL_PLUS]  = 45,
+		[TT_GT_MINUS]       = 45,
+		[TT_GT_PLUS]        = 45,
+		[TT_LT_MINUS]       = 45,
+		[TT_LT_PLUS]        = 45,
+		[TT_PLUS]           = 50,
+		[TT_MINUS]          = 50,
+		[TT_ASTERISK]       = 60,
+		[TT_SLASH]          = 60,
 	};
 
 	struct token token = {};
 	parse_peek(lexer, &token);
 	while (parse_peek(lexer, &token) && is_op_bin[token.type] && op_prec[token.type] >= precedence) {
 		static const enum ast_node_kind tok_to_ast[TT_LAST] = {
+			[TT_AMP]            = AST_NODE_EXPR_BIN_BAND,
+			[TT_BAR]            = AST_NODE_EXPR_BIN_BOR,
+			[TT_CARET]          = AST_NODE_EXPR_BIN_BXOR,
 			[TT_EQUALEQUAL]     = AST_NODE_EXPR_BIN_EQ,
 			[TT_BANGEQUAL]      = AST_NODE_EXPR_BIN_NE,
 			[TT_LT_EQUAL_MINUS] = AST_NODE_EXPR_BIN_SLE,

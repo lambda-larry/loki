@@ -131,6 +131,45 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 		qbe_emit_value(f, inst->src);
 		fprintf(f, "\n");
 		break;
+	case QBE_INST_KIND_BOR:
+		lk_assert(
+			inst->lhs.type == inst->rhs.type && inst->dst.type == inst->rhs.type,
+			"not implemented other cases yet"
+		);
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c or ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_BAND:
+		lk_assert(
+			inst->lhs.type == inst->rhs.type && inst->dst.type == inst->rhs.type,
+			"not implemented other cases yet"
+		);
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c and ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_BXOR:
+		lk_assert(
+			inst->lhs.type == inst->rhs.type && inst->dst.type == inst->rhs.type,
+			"not implemented other cases yet"
+		);
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c xor ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
 	case QBE_INST_KIND_COPY:
 		fprintf(f, "\t");
 		qbe_emit_value(f, inst->dst);
