@@ -262,14 +262,8 @@ parse_stmt_if(struct lex *lex, struct ast_node **ret)
 		if (!parse_expr(&lexer, 0, &if_ret->cond))
 			goto fail;
 
-		if (!parse_expect(&lexer, &(struct token){}, TT_LBRACE, "{"))
+		if (!parse_stmt_list(&lexer, &if_ret->t_stmt))
 			goto fail;
-
-		struct ast_node **stmt_head = &if_ret->t_stmt;
-		for (struct token token; parse_peek(lexer, &token) && TT_RBRACE != token.type; stmt_head = &(*stmt_head)->next, if_ret->lex_end = lexer)
-			if (!parse_stmt(&lexer, stmt_head))
-				goto fail;
-		parse_advance(&lexer);
 
 		if (!parse_peek(lexer, &token))
 			goto fail;
@@ -283,12 +277,8 @@ parse_stmt_if(struct lex *lex, struct ast_node **ret)
 				if (!parse_stmt_if(&lexer, &if_ret->f_stmt))
 					goto fail;
 			} else if (TT_LBRACE == token.type) {
-				parse_advance(&lexer);
-				struct ast_node **stmt_head = &if_ret->f_stmt;
-				for (struct token token; parse_peek(lexer, &token) && TT_RBRACE != token.type; stmt_head = &(*stmt_head)->next, if_ret->lex_end = lexer)
-					if (!parse_stmt(&lexer, stmt_head))
-						goto fail;
-				parse_advance(&lexer);
+				if (!parse_stmt_list(&lexer, &if_ret->f_stmt))
+					goto fail;
 			}
 		}
 
@@ -424,17 +414,11 @@ parse_decl_func(struct lex *lex, struct ast_node **ret)
 
 	if (!parse_expect(&lexer, &(struct token){}, TT_LPAREN, "(")) goto fail;
 	if (!parse_expect(&lexer, &(struct token){}, TT_RPAREN, ")")) goto fail;
-	if (!parse_expect(&lexer, &(struct token){}, TT_LBRACE, "{")) goto fail;
 
-
-	struct ast_node **stmt_head = &decl_func->stmt;
-	for (struct token token; parse_peek(lexer, &token) && TT_RBRACE != token.type; stmt_head = &(*stmt_head)->next)
-		if (!parse_stmt(&lexer, stmt_head))
-			goto fail;
-
-	decl_func->lex_end = lexer;
-	if (!parse_expect(&lexer, &(struct token){}, TT_RBRACE, "}"))
+	if (!parse_stmt_list(&lexer, &decl_func->stmt))
 		goto fail;
+
+	decl_func->lex_end = decl_func->lex_end;
 
 	*lex = lexer;
 	*ret = decl_func;

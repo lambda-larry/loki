@@ -179,6 +179,7 @@ struct ast_node {
 };
 
 extern bool parse_decl_func(struct lex *lex, struct ast_node **ret);
+extern bool parse_stmt_list(struct lex *lex, struct ast_node **ret);
 extern bool parse_stmt_ret(struct lex *lex, struct ast_node **ret);
 extern bool parse_stmt(struct lex *lex, struct ast_node **ret);
 extern bool parse_expr(struct lex *lex, int precedence, struct ast_node **ret);

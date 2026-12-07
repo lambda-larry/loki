@@ -18,9 +18,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	switch (node->kind) {
 	case AST_NODE_NONE: lk_assert(false, "unreachable code");
 	case AST_NODE_DECL_FUNC:
-		symtab_enter();
 		analyze_symbol(node->stmt, ok);
-		symtab_close();
 		return *ok;
 	case AST_NODE_STMT_LIST:
 		symtab_enter();
@@ -52,12 +50,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_STMT_IF:
 	{
 		analyze_symbol(node->cond, ok);
-		symtab_enter();
 		analyze_symbol(node->t_stmt, ok);
-		symtab_close();
-		symtab_enter();
 		analyze_symbol(node->f_stmt, ok);
-		symtab_close();
 		analyze_symbol(node->next, ok);
 		return *ok;
 	}
