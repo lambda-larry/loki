@@ -297,6 +297,11 @@ struct qbe_block {
 	struct qbe_jmp jmp;
 };
 
+struct qbe_phi {
+	struct qbe_label label;
+	struct qbe_value value;
+};
+
 enum qbe_inst_kind
 {
 	QBE_INST_KIND_COMMENT,
@@ -341,10 +346,7 @@ struct qbe_inst {
 			struct qbe_value size;
 			u32 alignment;
 		};
-		qbe_da(struct {
-			struct qbe_label label;
-			struct qbe_value value;
-		}) phi;
+		qbe_da(struct qbe_phi) phi;
 	};
 };
 

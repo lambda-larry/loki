@@ -13,6 +13,8 @@ enum token_type : int16_t
 	TT_AMP,
 	TT_BAR,
 	TT_CARET,
+	TT_AMPAMP,
+	TT_BARBAR,
 	TT_EQUALEQUAL,
 	TT_BANGEQUAL,
 	TT_LT_EQUAL_MINUS,

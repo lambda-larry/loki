@@ -104,16 +104,19 @@ lex_start:
 
 	  [_a-zA-Z][0-9a-zA-Z_]* { return RET(TT_IDENT); }
 
-	  "=="  { return RET(TT_EQUALEQUAL); }
-	  "!="  { return RET(TT_BANGEQUAL);  }
-	  "<=-" { return RET(TT_LT_EQUAL_MINUS);  }
+	  "&&"  { return RET(TT_AMPAMP);     }
+	  "||"  { return RET(TT_BARBAR);     }
+
+	  "=="  { return RET(TT_EQUALEQUAL);     }
+	  "!="  { return RET(TT_BANGEQUAL);      }
+	  "<=-" { return RET(TT_LT_EQUAL_MINUS); }
 	  "<=+" { return RET(TT_LT_EQUAL_PLUS);  }
-	  ">=-" { return RET(TT_GT_EQUAL_MINUS);  }
+	  ">=-" { return RET(TT_GT_EQUAL_MINUS); }
 	  ">=+" { return RET(TT_GT_EQUAL_PLUS);  }
-	  ">-"  { return RET(TT_GT_MINUS);  }
-	  ">+"  { return RET(TT_GT_PLUS);  }
-	  "<-"  { return RET(TT_LT_MINUS);  }
-	  "<+"  { return RET(TT_LT_PLUS);  }
+	  ">-"  { return RET(TT_GT_MINUS);       }
+	  ">+"  { return RET(TT_GT_PLUS);        }
+	  "<-"  { return RET(TT_LT_MINUS);       }
+	  "<+"  { return RET(TT_LT_PLUS);        }
 
 	  "&"   { return RET(TT_AMP);        }
 	  "|"   { return RET(TT_BAR);        }

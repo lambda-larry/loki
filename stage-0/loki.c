@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <inttypes.h>
 
+#define last_block(body) (&(body)->data[(body)->count - 1])
+
 static bool
 analyze_symbol(struct ast_node *node, bool *ok)
 {
@@ -74,6 +76,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_EXPR_BIN_BAND:
 	case AST_NODE_EXPR_BIN_BOR:
 	case AST_NODE_EXPR_BIN_BXOR:
+	case AST_NODE_EXPR_BIN_LAND:
+	case AST_NODE_EXPR_BIN_LOR:
 	case AST_NODE_EXPR_BIN_EQ:
 	case AST_NODE_EXPR_BIN_NE:
 	case AST_NODE_EXPR_BIN_SLE:
@@ -140,11 +144,10 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		struct ast_node *stmt = node;
 		qbe_da(struct qbe_block) *body = param_1;
-		struct qbe_block *block = &body->data[body->count - 1];
 
-		block->jmp.kind = QBE_JMP_KIND_RET;
+		last_block(body)->jmp.kind = QBE_JMP_KIND_RET;
 
-		ast_emit_qbe(stmt->expr, M_EXPR_RVALUE, body, &block->jmp.value, ok);
+		ast_emit_qbe(stmt->expr, M_EXPR_RVALUE, body, &last_block(body)->jmp.value, ok);
 
 		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
 	}
@@ -152,7 +155,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 	{
 		struct ast_node *stmt = node;
 		qbe_da(struct qbe_block) *body = param_1;
-		struct qbe_block *block = &body->data[body->count - 1];
 
 		const struct symtab *symtab = stmt->symtab;
 		struct qbe_value dst = qbe_value_ident_sv(QBE_BT_LONG, symtab->symbol, .ident.id = symtab->id);
@@ -164,7 +166,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.alignment = 4,
 		};
 
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		if (stmt->expr) {
 			struct qbe_value src = {};
@@ -174,7 +176,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 					.dst  = dst,
 					.src  = src,
 				};
-				qbe_da_append(&block->inst, inst);
+				qbe_da_append(&last_block(body)->inst, inst);
 			}
 		}
 
@@ -193,8 +195,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 	{
 		struct ast_node *stmt = node;
 		qbe_da(struct qbe_block) *body = param_1;
-		struct qbe_block *block = &body->data[body->count - 1];
-		struct qbe_jmp old_jmp = block->jmp;
+		struct qbe_jmp old_jmp = last_block(body)->jmp;
 
 		static i32 g_if_cnt;
 		g_if_cnt++;
@@ -206,8 +207,8 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		lbl_else = stmt->f_stmt ? lbl_else : lbl_done;
 
 
-		block->jmp.kind    = QBE_JMP_KIND_JMP;
-		block->jmp.success = lbl_cond;
+		last_block(body)->jmp.kind    = QBE_JMP_KIND_JMP;
+		last_block(body)->jmp.success = lbl_cond;
 
 		struct qbe_block if_cond = {
 			.label       = lbl_cond,
@@ -247,7 +248,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 	{
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 
 		switch (m) {
 		case M_NORMAL: lk_unreachable();
@@ -267,7 +267,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 				.dst  = *ret = dst,
 				.src  = qbe_value_ident_sv(QBE_BT_WORD, symtab->symbol, .ident.id = symtab->id),
 			};
-			qbe_da_append(&block->inst, inst);
+			qbe_da_append(&last_block(body)->inst, inst);
 			return *ok = true;
 		}
 
@@ -290,7 +290,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value src = {};
 
 		ast_emit_qbe(node->expr, m, body, &src, ok);
@@ -301,7 +300,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.dst  = *ret = dst,
 			.src  = src,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -311,7 +310,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value dst = {}, src = {};
 
 		ast_emit_qbe(node->lhs, M_EXPR_LVALUE, body, &dst, ok);
@@ -321,7 +319,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.dst  = dst,
 			.src  = src,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		*ret = src;
 
@@ -333,7 +331,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
@@ -346,7 +343,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs  = lhs,
 			.rhs  = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -356,7 +353,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
@@ -369,7 +365,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs  = lhs,
 			.rhs  = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -379,7 +375,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
@@ -392,7 +387,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs  = lhs,
 			.rhs  = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -402,7 +397,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
@@ -415,7 +409,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs  = lhs,
 			.rhs  = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -425,7 +419,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
@@ -438,7 +431,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs  = lhs,
 			.rhs  = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -448,7 +441,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
@@ -461,7 +453,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs  = lhs,
 			.rhs  = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -471,7 +463,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, m, body, &lhs, ok);
@@ -484,7 +475,153 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs  = lhs,
 			.rhs  = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_LAND:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have logical and as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_jmp old_jmp = last_block(body)->jmp;
+
+		static i32 g_land_cnt;
+		g_land_cnt++;
+		struct qbe_label lbl_lhs   = { .id = g_land_cnt, .name = sv_c("land.lhs")   };
+		struct qbe_label lbl_rhs   = { .id = g_land_cnt, .name = sv_c("land.rhs")   };
+		struct qbe_label lbl_true  = { .id = g_land_cnt, .name = sv_c("land.true")  };
+		struct qbe_label lbl_false = { .id = g_land_cnt, .name = sv_c("land.false") };
+		struct qbe_label lbl_done  = { .id = g_land_cnt, .name = sv_c("land.done")  };
+
+		last_block(body)->jmp.kind    = QBE_JMP_KIND_JMP;
+		last_block(body)->jmp.success = lbl_lhs;
+
+		struct qbe_block blk_lhs = {
+			.label       = lbl_lhs,
+			.jmp.kind    = QBE_JMP_KIND_JNZ,
+			.jmp.success = lbl_rhs,
+			.jmp.failure = lbl_false,
+		};
+		struct qbe_block blk_rhs = {
+			.label       = lbl_rhs,
+			.jmp.kind    = QBE_JMP_KIND_JNZ,
+			.jmp.success = lbl_true,
+			.jmp.failure = lbl_false,
+		};
+		struct qbe_block blk_true = {
+			.label       = lbl_true,
+			.jmp.kind    = QBE_JMP_KIND_JMP,
+			.jmp.success = lbl_done,
+		};
+		struct qbe_block blk_false = {
+			.label       = lbl_false,
+			.jmp.kind    = QBE_JMP_KIND_JMP,
+			.jmp.success = lbl_done,
+		};
+		struct qbe_block blk_done = {
+			.label = lbl_done,
+			.jmp   = old_jmp,
+		};
+
+		qbe_da_append(body, blk_lhs);
+		struct qbe_block *lhs_blk = &body->data[body->count - 1];
+		ast_emit_qbe(node->lhs, m, body, &lhs_blk->jmp.value, ok);
+		qbe_da_append(body, blk_rhs);
+		struct qbe_block *rhs_blk = &body->data[body->count - 1];
+		ast_emit_qbe(node->rhs, m, body, &rhs_blk->jmp.value, ok);
+		qbe_da_append(body, blk_true);
+		qbe_da_append(body, blk_false);
+		qbe_da_append(body, blk_done);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind         = QBE_INST_KIND_PHI,
+			.dst          = *ret = dst,
+		};
+		qbe_da_append(&inst.phi, ((struct qbe_phi){
+			.label = lbl_true,
+			.value = qbe_value_decimal(QBE_BT_WORD, 1)
+		}));
+		qbe_da_append(&inst.phi, ((struct qbe_phi){
+			.label = lbl_false,
+			.value = qbe_value_decimal(QBE_BT_WORD, 0)
+		}));
+		qbe_da_append(&last_block(body)->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_LOR:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have logical or as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_jmp old_jmp = last_block(body)->jmp;
+
+		static i32 g_lor_cnt;
+		g_lor_cnt++;
+		struct qbe_label lbl_lhs   = { .id = g_lor_cnt, .name = sv_c("lor.lhs")   };
+		struct qbe_label lbl_rhs   = { .id = g_lor_cnt, .name = sv_c("lor.rhs")   };
+		struct qbe_label lbl_true  = { .id = g_lor_cnt, .name = sv_c("lor.true")  };
+		struct qbe_label lbl_false = { .id = g_lor_cnt, .name = sv_c("lor.false") };
+		struct qbe_label lbl_done  = { .id = g_lor_cnt, .name = sv_c("lor.done")  };
+
+		last_block(body)->jmp.kind    = QBE_JMP_KIND_JMP;
+		last_block(body)->jmp.success = lbl_lhs;
+
+		struct qbe_block blk_lhs = {
+			.label       = lbl_lhs,
+			.jmp.kind    = QBE_JMP_KIND_JNZ,
+			.jmp.success = lbl_true,
+			.jmp.failure = lbl_rhs,
+		};
+		struct qbe_block blk_rhs = {
+			.label       = lbl_rhs,
+			.jmp.kind    = QBE_JMP_KIND_JNZ,
+			.jmp.success = lbl_true,
+			.jmp.failure = lbl_false,
+		};
+		struct qbe_block blk_true = {
+			.label       = lbl_true,
+			.jmp.kind    = QBE_JMP_KIND_JMP,
+			.jmp.success = lbl_done,
+		};
+		struct qbe_block blk_false = {
+			.label       = lbl_false,
+			.jmp.kind    = QBE_JMP_KIND_JMP,
+			.jmp.success = lbl_done,
+		};
+		struct qbe_block blk_done = {
+			.label = lbl_done,
+			.jmp   = old_jmp,
+		};
+
+		qbe_da_append(body, blk_lhs);
+		struct qbe_block *lhs_blk = &body->data[body->count - 1];
+		ast_emit_qbe(node->lhs, m, body, &lhs_blk->jmp.value, ok);
+		qbe_da_append(body, blk_rhs);
+		struct qbe_block *rhs_blk = &body->data[body->count - 1];
+		ast_emit_qbe(node->rhs, m, body, &rhs_blk->jmp.value, ok);
+		qbe_da_append(body, blk_true);
+		qbe_da_append(body, blk_false);
+		qbe_da_append(body, blk_done);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind         = QBE_INST_KIND_PHI,
+			.dst          = *ret = dst,
+		};
+		qbe_da_append(&inst.phi, ((struct qbe_phi){
+			.label = lbl_true,
+			.value = qbe_value_decimal(QBE_BT_WORD, 1)
+		}));
+		qbe_da_append(&inst.phi, ((struct qbe_phi){
+			.label = lbl_false,
+			.value = qbe_value_decimal(QBE_BT_WORD, 0)
+		}));
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -494,7 +631,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
@@ -507,7 +643,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs  = lhs,
 			.rhs  = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -517,7 +653,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
@@ -530,7 +665,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs  = lhs,
 			.rhs  = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -539,7 +674,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
@@ -552,7 +686,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs = lhs,
 			.rhs = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -561,7 +695,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
@@ -574,7 +707,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs = lhs,
 			.rhs = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -583,7 +716,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
@@ -596,7 +728,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs = lhs,
 			.rhs = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -605,7 +737,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
@@ -618,7 +749,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs = lhs,
 			.rhs = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -627,7 +758,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
@@ -640,7 +770,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs = lhs,
 			.rhs = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -649,7 +779,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
@@ -662,7 +791,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs = lhs,
 			.rhs = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -671,7 +800,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
@@ -684,7 +812,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs = lhs,
 			.rhs = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
@@ -693,7 +821,6 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_block *block = &body->data[body->count - 1];
 		struct qbe_value lhs = {}, rhs = {};
 
 		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
@@ -706,7 +833,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.lhs = lhs,
 			.rhs = rhs,
 		};
-		qbe_da_append(&block->inst, inst);
+		qbe_da_append(&last_block(body)->inst, inst);
 
 		return *ok;
 	}
