@@ -158,6 +158,87 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 		qbe_emit_value(f, inst->rhs);
 		fprintf(f, "\n");
 		break;
+	case QBE_INST_KIND_CSLE:
+		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c csle%c ", QBE_BT_WORD, (int)inst->lhs.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_CSLT:
+		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c cslt %c ", QBE_BT_WORD, (int)inst->lhs.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_CSGE:
+		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c csge %c ", QBE_BT_WORD, (int)inst->lhs.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_CSGT:
+		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c csgt %c ", QBE_BT_WORD, (int)inst->lhs.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_CULE:
+		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c cule %c ", QBE_BT_WORD, (int)inst->lhs.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_CULT:
+		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c cult %c ", QBE_BT_WORD, (int)inst->lhs.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_CUGE:
+		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c cuge %c ", QBE_BT_WORD, (int)inst->lhs.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_CUGT:
+		lk_assert(inst->lhs.type == inst->rhs.type, "not implemented other cases yet");
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c cugt%c ", QBE_BT_WORD, (int)inst->lhs.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+
 	}
 }
 

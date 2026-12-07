@@ -73,6 +73,14 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_EXPR_BIN_DIV:
 	case AST_NODE_EXPR_BIN_EQ:
 	case AST_NODE_EXPR_BIN_NE:
+	case AST_NODE_EXPR_BIN_SLE:
+	case AST_NODE_EXPR_BIN_SLT:
+	case AST_NODE_EXPR_BIN_SGE:
+	case AST_NODE_EXPR_BIN_SGT:
+	case AST_NODE_EXPR_BIN_ULE:
+	case AST_NODE_EXPR_BIN_ULT:
+	case AST_NODE_EXPR_BIN_UGE:
+	case AST_NODE_EXPR_BIN_UGT:
 		analyze_symbol(node->lhs, ok);
 		analyze_symbol(node->rhs, ok);
 		return *ok;
@@ -454,6 +462,207 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		return *ok;
 	}
+#define CMP_MACRO(AST_TYPE, QBE_TYPE) \
+	case AST_NODE_EXPR_BIN_ ## AST_TYPE: \
+	{ \
+		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue"); \
+ \
+		qbe_da(struct qbe_block) *body = param_1; \
+		struct qbe_value *ret = param_2; \
+		struct qbe_block *block = &body->data[body->count - 1]; \
+		struct qbe_value lhs = {}, rhs = {}; \
+ \
+		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok); \
+		ast_emit_qbe(node->rhs, M_EXPR_RVALUE, body, &rhs, ok); \
+ \
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id); \
+		struct qbe_inst inst = { \
+			.kind = QBE_INST_KIND_ ## QBE_TYPE, \
+			.dst  = *ret = dst, \
+			.lhs  = lhs, \
+			.rhs  = rhs, \
+		}; \
+		qbe_da_append(&block->inst, inst); \
+ \
+		return *ok; \
+	}
+	case AST_NODE_EXPR_BIN_SLE:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_value lhs = {}, rhs = {};
+
+		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_CSLE,
+			.dst = *ret = dst,
+			.lhs = lhs,
+			.rhs = rhs,
+		};
+		qbe_da_append(&block->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_SLT:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_value lhs = {}, rhs = {};
+
+		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_CSLT,
+			.dst = *ret = dst,
+			.lhs = lhs,
+			.rhs = rhs,
+		};
+		qbe_da_append(&block->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_SGE:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_value lhs = {}, rhs = {};
+
+		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_CSGE,
+			.dst = *ret = dst,
+			.lhs = lhs,
+			.rhs = rhs,
+		};
+		qbe_da_append(&block->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_SGT:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_value lhs = {}, rhs = {};
+
+		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_CSGT,
+			.dst = *ret = dst,
+			.lhs = lhs,
+			.rhs = rhs,
+		};
+		qbe_da_append(&block->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_ULE:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_value lhs = {}, rhs = {};
+
+		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_CULE,
+			.dst = *ret = dst,
+			.lhs = lhs,
+			.rhs = rhs,
+		};
+		qbe_da_append(&block->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_ULT:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_value lhs = {}, rhs = {};
+
+		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_CULT,
+			.dst = *ret = dst,
+			.lhs = lhs,
+			.rhs = rhs,
+		};
+		qbe_da_append(&block->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_UGE:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_value lhs = {}, rhs = {};
+
+		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_CUGE,
+			.dst = *ret = dst,
+			.lhs = lhs,
+			.rhs = rhs,
+		};
+		qbe_da_append(&block->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_UGT:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_block *block = &body->data[body->count - 1];
+		struct qbe_value lhs = {}, rhs = {};
+
+		ast_emit_qbe(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		ast_emit_qbe(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_CUGT,
+			.dst = *ret = dst,
+			.lhs = lhs,
+			.rhs = rhs,
+		};
+		qbe_da_append(&block->inst, inst);
+
+		return *ok;
+	}
+
 	case AST_NODE_LAST: lk_assert(false, "unreachable code");
 	}
 
