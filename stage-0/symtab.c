@@ -50,12 +50,13 @@ symtab_close(void)
 extern struct symtab *
 symtab_insert(struct token token)
 {
+	static size_t g_id;
 	struct symtab *symtab = symtab_alloc();
 	symtab->parent   = g_symtab_current->parent;
 	symtab->symbol   = token.sv;
 	symtab->token    = token;
 	symtab->prev     = g_symtab_current;
-	symtab->id       = g_symtab_entries_cnt;
+	symtab->id       = ++g_id;
 	return g_symtab_current = symtab;
 }
 
