@@ -4,10 +4,10 @@ i32 main()
 	i32 j = 2;
 
 	i = 2 + 1;
-	loop
-		i;
-		i = i - 1
+	loop i; i = i - 1
 	{
+	} else {
+		j = 3;
 	}
 
 	return i + j;

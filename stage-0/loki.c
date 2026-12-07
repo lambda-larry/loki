@@ -268,21 +268,22 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 		static i32 g_loop_cnt;
 		g_loop_cnt++;
-		struct qbe_label lbl_cond = { .id = g_loop_cnt, .name = sv_c("loop_cond") };
-		struct qbe_label lbl_updt = { .id = g_loop_cnt, .name = sv_c("loop_updt") };
-		struct qbe_label lbl_true = { .id = g_loop_cnt, .name = sv_c("loop_true") };
-		struct qbe_label lbl_else = { .id = g_loop_cnt, .name = sv_c("loop_else") };
-		struct qbe_label lbl_done = { .id = g_loop_cnt, .name = sv_c("loop_done") };
+		struct qbe_label lbl_cond_init = { .id = g_loop_cnt, .name = sv_c("loop_cond_init") };
+		struct qbe_label lbl_cond_cont = { .id = g_loop_cnt, .name = sv_c("loop_cond_cont") };
+		struct qbe_label lbl_updt      = { .id = g_loop_cnt, .name = sv_c("loop_updt")      };
+		struct qbe_label lbl_true      = { .id = g_loop_cnt, .name = sv_c("loop_true")      };
+		struct qbe_label lbl_else      = { .id = g_loop_cnt, .name = sv_c("loop_else")      };
+		struct qbe_label lbl_done      = { .id = g_loop_cnt, .name = sv_c("loop_done")      };
 
 		lbl_else = stmt->f_stmt    ? lbl_else : lbl_done;
-		lbl_updt = stmt->expr_updt ? lbl_updt : lbl_cond;
+		lbl_updt = stmt->expr_updt ? lbl_updt : lbl_cond_cont;
 
 
 		last_block(body)->jmp.kind    = QBE_JMP_KIND_JMP;
-		last_block(body)->jmp.success = lbl_cond;
+		last_block(body)->jmp.success = lbl_cond_init;
 
-		struct qbe_block loop_cond = {
-			.label       = lbl_cond,
+		struct qbe_block loop_cond_init = {
+			.label       = lbl_cond_init,
 			.jmp.kind    = QBE_JMP_KIND_JNZ,
 			.jmp.success = lbl_true,
 			.jmp.failure = lbl_else,
@@ -295,7 +296,13 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		struct qbe_block loop_updt = {
 			.label       = lbl_updt,
 			.jmp.kind    = QBE_JMP_KIND_JMP,
-			.jmp.success = lbl_cond,
+			.jmp.success = lbl_cond_cont,
+		};
+		struct qbe_block loop_cond_cont = {
+			.label       = lbl_cond_cont,
+			.jmp.kind    = QBE_JMP_KIND_JNZ,
+			.jmp.success = lbl_true,
+			.jmp.failure = lbl_done,
 		};
 		struct qbe_block loop_else = {
 			.label       = lbl_else,
@@ -306,7 +313,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.label = lbl_done,
 			.jmp   = old_jmp,
 		};
-		qbe_da_append(body, loop_cond);
+		qbe_da_append(body, loop_cond_init);
 		ast_emit_qbe(stmt->expr_cond, M_EXPR_RVALUE, body, &last_block(body)->jmp.value, ok);
 		qbe_da_append(body, loop_true);
 		ast_emit_qbe(stmt->t_stmt, m, body, param_2, ok);
@@ -314,6 +321,8 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			qbe_da_append(body, loop_updt);
 			ast_emit_qbe(stmt->expr_updt, M_EXPR_RVALUE, body, &(struct qbe_value){}, ok);
 		}
+		qbe_da_append(body, loop_cond_cont);
+		ast_emit_qbe(stmt->expr_cond, M_EXPR_RVALUE, body, &last_block(body)->jmp.value, ok);
 		if (stmt->f_stmt) {
 			qbe_da_append(body, loop_else);
 			ast_emit_qbe(stmt->f_stmt, m, body, param_2, ok);
