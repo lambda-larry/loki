@@ -316,8 +316,22 @@ parse_stmt_loop(struct lex *lex, struct ast_node **ret)
 		if (!parse_expr(&lexer, 0, &loop_ret->expr_cond))
 			goto fail;
 
-		if (!parse_stmt_list(&lexer, &loop_ret->t_stmt))
+		if (!parse_peek(lexer, &token))
 			goto fail;
+
+		switch (token.type) {
+		default: goto fail;
+		case TT_SEMICOLON:
+			parse_advance(&lexer);
+			if (!parse_expr(&lexer, 0, &loop_ret->expr_updt))
+				goto fail;
+
+			[[fallthrough]];
+		case TT_LBRACE:
+			if (!parse_stmt_list(&lexer, &loop_ret->t_stmt))
+				goto fail;
+		}
+
 
 		if (!parse_peek(lexer, &token))
 			goto fail;
