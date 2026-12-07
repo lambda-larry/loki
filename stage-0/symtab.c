@@ -23,13 +23,13 @@
 //           [ ] <- [ ] <- [ ] <- [ ]
 //
 
-size_t g_symtab_entries_cnt = 1;
-struct symtab *g_symtab_current = &g_symtab_entries[0];
-struct symtab g_symtab_entries[1024];
+struct symtab *g_symtab_current      = &(struct symtab){};
 
 extern struct symtab *
 symtab_alloc(void)
 {
+	static size_t g_symtab_entries_cnt = 0;
+	static struct symtab g_symtab_entries[1024];
 	return &g_symtab_entries[g_symtab_entries_cnt++];
 }
 
