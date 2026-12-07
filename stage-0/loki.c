@@ -19,6 +19,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_NONE: lk_assert(false, "unreachable code");
 	case AST_NODE_DECL_FUNC:
 		analyze_symbol(node->stmt, ok);
+		analyze_symbol(node->next, ok);
 		return *ok;
 	case AST_NODE_STMT_LIST:
 		symtab_enter();
@@ -238,8 +239,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.jmp   = old_jmp,
 		};
 		qbe_da_append(body, if_cond);
-		struct qbe_block *cond_block = &body->data[body->count - 1];
-		ast_emit_qbe(stmt->cond, M_EXPR_RVALUE, body, &cond_block->jmp.value, ok);
+		ast_emit_qbe(stmt->cond, M_EXPR_RVALUE, body, &last_block(body)->jmp.value, ok);
 
 		qbe_da_append(body, if_true);
 		ast_emit_qbe(stmt->t_stmt, m, body, param_2, ok);
@@ -533,11 +533,9 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		};
 
 		qbe_da_append(body, blk_lhs);
-		struct qbe_block *lhs_blk = &body->data[body->count - 1];
-		ast_emit_qbe(node->lhs, m, body, &lhs_blk->jmp.value, ok);
+		ast_emit_qbe(node->lhs, m, body, &last_block(body)->jmp.value, ok);
 		qbe_da_append(body, blk_rhs);
-		struct qbe_block *rhs_blk = &body->data[body->count - 1];
-		ast_emit_qbe(node->rhs, m, body, &rhs_blk->jmp.value, ok);
+		ast_emit_qbe(node->rhs, m, body, &last_block(body)->jmp.value, ok);
 		qbe_da_append(body, blk_true);
 		qbe_da_append(body, blk_false);
 		qbe_da_append(body, blk_done);
@@ -606,11 +604,9 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		};
 
 		qbe_da_append(body, blk_lhs);
-		struct qbe_block *lhs_blk = &body->data[body->count - 1];
-		ast_emit_qbe(node->lhs, m, body, &lhs_blk->jmp.value, ok);
+		ast_emit_qbe(node->lhs, m, body, &last_block(body)->jmp.value, ok);
 		qbe_da_append(body, blk_rhs);
-		struct qbe_block *rhs_blk = &body->data[body->count - 1];
-		ast_emit_qbe(node->rhs, m, body, &rhs_blk->jmp.value, ok);
+		ast_emit_qbe(node->rhs, m, body, &last_block(body)->jmp.value, ok);
 		qbe_da_append(body, blk_true);
 		qbe_da_append(body, blk_false);
 		qbe_da_append(body, blk_done);
