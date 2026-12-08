@@ -87,6 +87,7 @@ lex_start:
 	  "//".*[\x0A]  { NEW_LINE(); goto lex_begin_line; }
 	  "/*"          {             goto lex_comment;    }
 
+	  "extern"   { return RET(TT_KW_EXTERN);   }
 	  "return"   { return RET(TT_KW_RETURN);   }
 	  "if"       { return RET(TT_KW_IF);       }
 	  "else"     { return RET(TT_KW_ELSE);     }

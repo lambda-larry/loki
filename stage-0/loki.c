@@ -217,7 +217,7 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 	{
 		struct qbe_function *func = param_1;
 		*func = (struct qbe_function){
-			.linkage.export   = true,
+			.linkage.export   = node->external,
 			.ident            = node->identifier.sv,
 			.return_type.type = QBE_ABI_WORD,
 		};

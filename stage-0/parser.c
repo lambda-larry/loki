@@ -527,6 +527,19 @@ parse_decl_func(struct lex *lex, struct ast_node **ret)
 	struct lex lexer = *lex;
 	struct ast_node *decl_func = ast_node_alloc(AST_NODE_DECL_FUNC, .lex_begin = lexer);
 
+	struct token token = {};
+	if (!parse_peek(lexer, &token))
+		goto fail;
+
+	switch (token.type) {
+	case TT_KW_EXTERN:
+		parse_advance(&lexer);
+		decl_func->external = true;
+		break;
+	default:
+		log_todo("restrict this grammar");
+	}
+
 	if (!parse_expect(&lexer, &(struct token){}, TT_IDENT, "identifier"))
 		goto fail;
 

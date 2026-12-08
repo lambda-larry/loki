@@ -158,6 +158,7 @@ struct ast_node {
 	struct symtab *symtab;
 
 	// declaration
+	bool         external;
 	struct token type_identifier;
 	struct token identifier;
 
