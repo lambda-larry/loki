@@ -31,6 +31,12 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		analyze_symbol(node->expr, ok);
 		analyze_symbol(node->next, ok);
 		return *ok;
+	case AST_NODE_STMT_BREAK:
+		analyze_symbol(node->next, ok);
+		return *ok;
+	case AST_NODE_STMT_CONTINUE:
+		analyze_symbol(node->next, ok);
+		return *ok;
 	case AST_NODE_STMT_DECL_VAR:
 	{
 		struct symtab *symtab = {};
@@ -113,6 +119,81 @@ skip:
 }
 
 static bool
+analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok)
+{
+	if (false == *ok)
+		goto fail;
+	if (nullptr == node)
+		goto skip;
+
+	static i32 g_loop_cnt;
+
+	switch (node->kind) {
+	case AST_NODE_NONE: lk_assert(false, "unreachable code");
+	case AST_NODE_DECL_FUNC:
+		analyze_loop(node->stmt, ctx, ok);
+		analyze_loop(node->next, ctx, ok);
+		return *ok;
+	case AST_NODE_STMT_LIST:
+		analyze_loop(node->stmt, ctx, ok);
+		analyze_loop(node->next, ctx, ok);
+		return *ok;
+	case AST_NODE_STMT_RET:
+		analyze_loop(node->next, ctx, ok);
+		return *ok;
+	case AST_NODE_STMT_BREAK:
+		if (nullptr == ctx) {
+			struct token token = {};
+			lex(&node->lex_begin, &token);
+			diag_error(token, "cannot use break outside of loop");
+			goto fail;
+		} else {
+			node->loop = ctx;
+		}
+		analyze_loop(node->next, ctx, ok);
+		return *ok;
+	case AST_NODE_STMT_CONTINUE:
+		if (nullptr == ctx) {
+			struct token token = {};
+			lex(&node->lex_begin, &token);
+			diag_error(token, "cannot use continue outside of loop");
+			goto fail;
+		} else {
+			node->loop = ctx;
+		}
+		analyze_loop(node->next, ctx, ok);
+		return *ok;
+	case AST_NODE_STMT_DECL_VAR:
+		analyze_loop(node->next, ctx, ok);
+		return *ok;
+	case AST_NODE_STMT_EXPR:
+		analyze_loop(node->next, ctx, ok);
+		return *ok;
+	case AST_NODE_STMT_IF:
+		analyze_loop(node->t_stmt, ctx, ok);
+		analyze_loop(node->f_stmt, ctx, ok);
+		analyze_loop(node->next, ctx, ok);
+		return *ok;
+	case AST_NODE_STMT_LOOP:
+		node->id = ++g_loop_cnt;
+		analyze_loop(node->t_stmt, node, ok);
+		analyze_loop(node->f_stmt, node, ok);
+		analyze_loop(node->next,   ctx,  ok);
+		return *ok;
+	default:
+		return *ok;
+	case AST_NODE_LAST: lk_assert(false, "unreachable code");
+	}
+	lk_unreachable();
+ok:
+	return *ok = true;
+fail:
+	return *ok = false;
+skip:
+	return *ok;
+}
+
+static bool
 ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok)
 {
 	if (nullptr == node)
@@ -165,6 +246,52 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		last_block(body)->jmp.kind = QBE_JMP_KIND_RET;
 
 		ast_emit_qbe(stmt->expr, M_EXPR_RVALUE, body, &last_block(body)->jmp.value, ok);
+
+		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
+	}
+	case AST_NODE_STMT_BREAK:
+	{
+		struct ast_node *stmt = node;
+		qbe_da(struct qbe_block) *body = param_1;
+
+		struct qbe_jmp old_jmp = last_block(body)->jmp;
+		static i32 g_brk_cnt;
+
+		last_block(body)->jmp.kind    = QBE_JMP_KIND_JMP;
+		last_block(body)->jmp.success = (struct qbe_label){
+			.id   = stmt->loop->id,
+			.name = sv_c("loop_done"),
+		};
+
+		struct qbe_block blk_brk = {
+			.label = { .id = ++g_brk_cnt, .name = sv_c("brk") },
+			.jmp   = old_jmp,
+		};
+		qbe_da_append(body, blk_brk);
+
+		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
+	}
+	case AST_NODE_STMT_CONTINUE:
+	{
+		struct ast_node *stmt = node;
+		qbe_da(struct qbe_block) *body = param_1;
+
+		struct qbe_jmp old_jmp = last_block(body)->jmp;
+		static i32 g_cont_cnt;
+
+		last_block(body)->jmp.kind    = QBE_JMP_KIND_JMP;
+		last_block(body)->jmp.success = (struct qbe_label){
+			.id   = stmt->loop->id,
+			.name = stmt->loop->expr_updt
+			      ? sv_c("loop_updt")
+			      : sv_c("loop_cond_cont"),
+		};
+
+		struct qbe_block blk_cont = {
+			.label = { .id = ++g_cont_cnt, .name = sv_c("cont") },
+			.jmp   = old_jmp,
+		};
+		qbe_da_append(body, blk_cont);
 
 		return ast_emit_qbe(stmt->next, 0, body, param_2, ok);
 	}
@@ -266,14 +393,12 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_jmp old_jmp = last_block(body)->jmp;
 
-		static i32 g_loop_cnt;
-		g_loop_cnt++;
-		struct qbe_label lbl_cond_init = { .id = g_loop_cnt, .name = sv_c("loop_cond_init") };
-		struct qbe_label lbl_cond_cont = { .id = g_loop_cnt, .name = sv_c("loop_cond_cont") };
-		struct qbe_label lbl_updt      = { .id = g_loop_cnt, .name = sv_c("loop_updt")      };
-		struct qbe_label lbl_true      = { .id = g_loop_cnt, .name = sv_c("loop_true")      };
-		struct qbe_label lbl_else      = { .id = g_loop_cnt, .name = sv_c("loop_else")      };
-		struct qbe_label lbl_done      = { .id = g_loop_cnt, .name = sv_c("loop_done")      };
+		struct qbe_label lbl_cond_init = { .id = stmt->id, .name = sv_c("loop_cond_init") };
+		struct qbe_label lbl_cond_cont = { .id = stmt->id, .name = sv_c("loop_cond_cont") };
+		struct qbe_label lbl_updt      = { .id = stmt->id, .name = sv_c("loop_updt")      };
+		struct qbe_label lbl_true      = { .id = stmt->id, .name = sv_c("loop_true")      };
+		struct qbe_label lbl_else      = { .id = stmt->id, .name = sv_c("loop_else")      };
+		struct qbe_label lbl_done      = { .id = stmt->id, .name = sv_c("loop_done")      };
 
 		lbl_else = stmt->f_stmt    ? lbl_else : lbl_done;
 		lbl_updt = stmt->expr_updt ? lbl_updt : lbl_cond_cont;
@@ -969,18 +1094,20 @@ main(int argc, const char *argv[argc])
 	// }}}
 
 	// {{{ parser
-
 	struct ast_node *ast_func = {};
 
 	log_info("parsing");
 	if (!parse_decl_func(&lexer, &ast_func))
 		return 2;
-
 	// }}}
 
 	// {{{ symbol check
 	if (!analyze_symbol(ast_func, &(bool){true}))
 		return 1;
+	// }}}
+	// {{{ loop check
+	if (!analyze_loop(ast_func, nullptr, &(bool){true}))
+		return 3;
 	// }}}
 
 	// {{{ QBE

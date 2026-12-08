@@ -5,6 +5,10 @@ i32 main()
 
 	i = 2 + 1;
 	loop i <- 10; i = i + 1 {
+		loop j <- 10; j = j + 1 {
+			j = j + 3;
+			break;
+		}
 	} else {
 		j = 3;
 	}

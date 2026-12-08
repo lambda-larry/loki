@@ -87,10 +87,12 @@ lex_start:
 	  "//".*[\x0A]  { NEW_LINE(); goto lex_begin_line; }
 	  "/*"          {             goto lex_comment;    }
 
-	  "return" { return RET(TT_KW_RETURN); }
-	  "if"     { return RET(TT_KW_IF);     }
-	  "else"   { return RET(TT_KW_ELSE);   }
-	  "loop"   { return RET(TT_KW_LOOP);   }
+	  "return"   { return RET(TT_KW_RETURN);   }
+	  "if"       { return RET(TT_KW_IF);       }
+	  "else"     { return RET(TT_KW_ELSE);     }
+	  "loop"     { return RET(TT_KW_LOOP);     }
+	  "break"    { return RET(TT_KW_BREAK);    }
+	  "continue" { return RET(TT_KW_CONTINUE); }
 
 
 	  hex = [0-9a-fA-F];

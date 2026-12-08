@@ -116,6 +116,8 @@ enum ast_node_kind
 	AST_NODE_DECL_FUNC,
 	AST_NODE_STMT_LIST,
 	AST_NODE_STMT_RET,
+	AST_NODE_STMT_BREAK,
+	AST_NODE_STMT_CONTINUE,
 	AST_NODE_STMT_DECL_VAR,
 	AST_NODE_STMT_EXPR,
 	AST_NODE_STMT_IF,
@@ -148,6 +150,7 @@ enum ast_node_kind
 
 struct ast_node {
 	enum ast_node_kind kind;
+	i32 id;
 
 	struct lex lex_begin;
 	struct lex lex_end;
@@ -166,6 +169,8 @@ struct ast_node {
 	struct ast_node *expr_updt;
 	struct ast_node *t_stmt;
 	struct ast_node *f_stmt;
+
+	struct ast_node *loop;
 
 	struct ast_node *stmt;
 	struct ast_node *expr;
