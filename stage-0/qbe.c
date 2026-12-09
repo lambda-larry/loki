@@ -42,7 +42,8 @@ qbe_emit_ident(FILE *f, struct qbe_ident identifier)
 			(int)identifier.prefix.length, identifier.prefix.s
 		);
 	}
-	fprintf(f, ".%"PRIu32, identifier.id);
+	if (identifier.id)
+		fprintf(f, ".%"PRIu32, identifier.id);
 }
 
 extern void

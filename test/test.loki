@@ -1,3 +1,13 @@
+
+i32 hell()
+{
+	putchar(0x48);
+	putchar(0x45);
+	putchar(0x4C);
+	putchar(0x4C);
+	putchar(0x0A);
+}
+
 extern i32 main()
 {
 	i32 i = 4;
@@ -12,6 +22,11 @@ extern i32 main()
 	} else {
 		j = 3;
 	}
+
+	hell();
+	hell();
+	hell();
+
 
 	return i + j;
 }

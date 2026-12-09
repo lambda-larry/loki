@@ -85,6 +85,10 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	}
 	case AST_NODE_EXPR_LIT_NUM:
 		goto ok;
+	case AST_NODE_EXPR_CALL:
+		for (struct ast_node *head = node->expr; head; head = head->next)
+			analyze_symbol(head, ok);
+		return *ok;
 	case AST_NODE_EXPR_UN_NEG:
 		return analyze_symbol(node->expr, ok);
 
@@ -505,6 +509,33 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 		struct qbe_value *ret = param_2;
 		struct qbe_value dst = qbe_value_decimal(QBE_BT_WORD, 0);
 		*ok = sv_parse_i64(node->literal.sv, &dst.constant.i64);
+		*ret = dst;
+		return *ok;
+	}
+	case AST_NODE_EXPR_CALL:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have function call as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+
+
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_CALL,
+			.dst  = dst,
+			.call = {
+				.name.ident.prefix = node->identifier.sv,
+				.name.ident.global = true,
+			},
+		};
+		for (struct ast_node *head = node->expr; head; head = head->next) {
+			ast_emit_qbe(head, m, body, &dst, ok);
+			qbe_da_append(&inst.call.param, dst);
+		}
+
+		qbe_da_append(&last_block(body)->inst, inst);
+
 		*ret = dst;
 		return *ok;
 	}
@@ -1131,9 +1162,9 @@ main(int argc, const char *argv[argc])
 
 	struct module module = {};
 
-	for (struct ast_node *head = ast_module; head; head = head->next) {
+	for (struct ast_node *head = ast_module->decl; head; head = head->next) {
 		struct qbe_function func = {};
-		if (!ast_emit_qbe(head->decl, 0, &func, nullptr, &(bool){true}))
+		if (!ast_emit_qbe(head, 0, &func, nullptr, &(bool){true}))
 			return 4;
 		qbe_da_append(&module.funcs, func);
 	}

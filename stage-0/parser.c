@@ -66,6 +66,44 @@ parse_expr_factor(struct lex *lex, struct ast_node **ret)
 	case TT_IDENT:
 		parse_advance(&lexer);
 		expr_ret = ast_node_alloc(AST_NODE_EXPR_VAR, .lex_begin = lexer, .identifier = token);
+		if (!parse_peek(lexer, &token))
+			break;
+
+		if (TT_LPAREN == token.type) {
+			parse_advance(&lexer);
+			struct ast_node **head = &expr_ret->expr;
+
+			if (!parse_peek(lexer, &token))
+				goto fail;
+
+			switch (token.type) {
+			case TT_RPAREN:
+				parse_advance(&lexer);
+				break;
+			default:
+next_arg:
+				if (!parse_expr(&lexer, 0, head))
+					goto fail;
+
+				if (!parse_peek(lexer, &token))
+					goto fail;
+
+				switch (token.type) {
+				default:
+					goto fail;
+				case TT_COMMA:
+					parse_advance(&lexer);
+					head = &(*head)->next;
+					goto next_arg;
+				case TT_RPAREN:
+					parse_advance(&lexer);
+					break;
+				}
+			}
+
+			expr_ret->kind = AST_NODE_EXPR_CALL;
+		}
+
 		break;
 	case TT_PLUS:
 		parse_advance(&lexer);
