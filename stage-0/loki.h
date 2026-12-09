@@ -113,6 +113,7 @@ extern bool symtab_find_scope_full(struct string symbol, struct symtab **ret);
 enum ast_node_kind
 {
 	AST_NODE_NONE,
+	AST_NODE_MODULE,
 	AST_NODE_DECL_FUNC,
 	AST_NODE_STMT_LIST,
 	AST_NODE_STMT_RET,
@@ -175,6 +176,7 @@ struct ast_node {
 
 	struct ast_node *stmt;
 	struct ast_node *expr;
+	struct ast_node *decl;
 
 	struct ast_node *lhs;
 	struct ast_node *rhs;
@@ -183,6 +185,7 @@ struct ast_node {
 	struct ast_node *next;
 };
 
+extern bool parse_module(struct lex *lex, struct ast_node **ret);
 extern bool parse_decl_func(struct lex *lex, struct ast_node **ret);
 extern bool parse_stmt_loop(struct lex *lex, struct ast_node **ret);
 extern bool parse_stmt_list(struct lex *lex, struct ast_node **ret);

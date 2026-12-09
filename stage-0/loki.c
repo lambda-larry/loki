@@ -17,6 +17,10 @@ analyze_symbol(struct ast_node *node, bool *ok)
 
 	switch (node->kind) {
 	case AST_NODE_NONE: lk_assert(false, "unreachable code");
+	case AST_NODE_MODULE:
+		analyze_symbol(node->decl, ok);
+		analyze_symbol(node->next, ok);
+		return *ok;
 	case AST_NODE_DECL_FUNC:
 		analyze_symbol(node->stmt, ok);
 		analyze_symbol(node->next, ok);
@@ -130,6 +134,10 @@ analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok)
 
 	switch (node->kind) {
 	case AST_NODE_NONE: lk_assert(false, "unreachable code");
+	case AST_NODE_MODULE:
+		analyze_loop(node->decl, ctx, ok);
+		analyze_loop(node->next, ctx, ok);
+		return *ok;
 	case AST_NODE_DECL_FUNC:
 		analyze_loop(node->stmt, ctx, ok);
 		analyze_loop(node->next, ctx, ok);
@@ -213,6 +221,10 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 
 	switch (node->kind) {
 	case AST_NODE_NONE: lk_assert(false, "unreachable code");
+	case AST_NODE_MODULE:
+	{
+		lk_assert(false, "not handled yet");
+	}
 	case AST_NODE_DECL_FUNC:
 	{
 		struct qbe_function *func = param_1;
@@ -1094,19 +1106,19 @@ main(int argc, const char *argv[argc])
 	// }}}
 
 	// {{{ parser
-	struct ast_node *ast_func = {};
+	struct ast_node *ast_module = {};
 
 	log_info("parsing");
-	if (!parse_decl_func(&lexer, &ast_func))
+	if (!parse_module(&lexer, &ast_module))
 		return 2;
 	// }}}
 
 	// {{{ symbol check
-	if (!analyze_symbol(ast_func, &(bool){true}))
+	if (!analyze_symbol(ast_module, &(bool){true}))
 		return 1;
 	// }}}
 	// {{{ loop check
-	if (!analyze_loop(ast_func, nullptr, &(bool){true}))
+	if (!analyze_loop(ast_module, nullptr, &(bool){true}))
 		return 3;
 	// }}}
 
@@ -1118,10 +1130,13 @@ main(int argc, const char *argv[argc])
 	};
 
 	struct module module = {};
-	struct qbe_function func = {};
 
-	ast_emit_qbe(ast_func, 0, &func, nullptr, &(bool){true});
-	qbe_da_append(&module.funcs, func);
+	for (struct ast_node *head = ast_module; head; head = head->next) {
+		struct qbe_function func = {};
+		if (!ast_emit_qbe(head->decl, 0, &func, nullptr, &(bool){true}))
+			return 4;
+		qbe_da_append(&module.funcs, func);
+	}
 
 	// }}}
 

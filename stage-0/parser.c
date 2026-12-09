@@ -564,3 +564,23 @@ fail:
 	return false;
 }
 
+extern bool
+parse_module(struct lex *lex, struct ast_node **ret)
+{
+	size_t node_chkp = nodes_cnt;
+	struct lex lexer = *lex;
+	struct ast_node *module = ast_node_alloc(AST_NODE_MODULE, .lex_begin = lexer);
+
+	for (struct ast_node **head = &module->decl; parse_peek(lexer, &(struct token){}); head = &(*head)->next)
+		if (!parse_decl_func(&lexer, head))
+			goto fail;
+
+	*lex = lexer;
+	*ret = module;
+	return true;
+
+fail:
+	nodes_cnt = node_chkp;
+	*ret = nullptr;
+	return false;
+}
