@@ -49,7 +49,13 @@ extern void
 qbe_emit_value(FILE *f, struct qbe_value value)
 {
 	switch (value.kind) {
-	case QBE_VALUE_KIND_IDENT:   qbe_emit_ident(f,       value.ident);        break;
+	case QBE_VALUE_KIND_IDENT:
+		if (value.external)
+			fprintf(f, "extern ");
+		if (value.thread)
+			fprintf(f, "thread ");
+		qbe_emit_ident(f, value.ident);
+		break;
 	case QBE_VALUE_KIND_DECIMAL: fprintf(f, "%"PRId64,   value.constant.i64); break;
 	case QBE_VALUE_KIND_DP_FP:   fprintf(f, "s_%"PRIf32, value.constant.f32); break;
 	case QBE_VALUE_KIND_SP_FP:   fprintf(f, "d_%"PRIf64, value.constant.f64); break;
@@ -275,6 +281,22 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 		qbe_emit_value(f, inst->lhs);
 		fprintf(f, ", ");
 		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_CALL:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c call ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->call.name);
+
+		fprintf(f, "(");
+		for (size_t i = 0; i < inst->call.param.count; i++) {
+			fprintf(f, "%c ", (int)inst->call.param.data[i].type);
+			qbe_emit_value(f, inst->call.param.data[i]);
+			if (i + 1 < inst->call.param.count)
+				fprintf(f, ", ");
+		}
+		fprintf(f, ")");
 		fprintf(f, "\n");
 		break;
 	case QBE_INST_KIND_PHI:

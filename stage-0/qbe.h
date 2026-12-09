@@ -327,6 +327,7 @@ enum qbe_inst_kind
 	QBE_INST_KIND_CULT,
 	QBE_INST_KIND_CUGE,
 	QBE_INST_KIND_CUGT,
+	QBE_INST_KIND_CALL,
 	QBE_INST_KIND_PHI,
 };
 
@@ -347,6 +348,12 @@ struct qbe_inst {
 			u32 alignment;
 		};
 		qbe_da(struct qbe_phi) phi;
+		struct {
+			bool env;
+			i32 variadic;
+			struct qbe_value name;
+			qbe_da(struct qbe_value) param;
+		} call;
 	};
 };
 
