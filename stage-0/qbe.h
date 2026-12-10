@@ -72,14 +72,14 @@ enum qbe_type
 
 	QBE_BT_WORD    = 'w',
 	QBE_BT_LONG    = 'l',
-	QBE_BT_SHORT   = 's',
+	QBE_BT_SINGLE  = 's',
 	QBE_BT_DOUBLE  = 'd',
 
 	QBE_ET_NONE    = 0,
 
 	QBE_ET_WORD    = 'w',
 	QBE_ET_LONG    = 'l',
-	QBE_ET_SHORT   = 's',
+	QBE_ET_SINGLE  = 's',
 	QBE_ET_DOUBLE  = 'd',
 
 	QBE_ET_BYTE    = 'b',
@@ -89,7 +89,7 @@ enum qbe_type
 
 	QBE_SUB_WORD   = 'w',
 	QBE_SUB_LONG   = 'l',
-	QBE_SUB_SHORT  = 's',
+	QBE_SUB_SINGLE = 's',
 	QBE_SUB_DOUBLE = 'd',
 
 	QBE_SUB_BYTE   = 'b',
@@ -101,7 +101,7 @@ enum qbe_type
 
 	QBE_ABI_WORD   = 'w',
 	QBE_ABI_LONG   = 'l',
-	QBE_ABI_SHORT  = 's',
+	QBE_ABI_SINGLE = 's',
 	QBE_ABI_DOUBLE = 'd',
 
 	QBE_ABI_UBYTE  = 'b',
