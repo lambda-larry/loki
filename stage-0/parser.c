@@ -585,7 +585,51 @@ parse_decl_func(struct lex *lex, struct ast_node **ret)
 		goto fail;
 
 	if (!parse_expect(&lexer, &(struct token){}, TT_LPAREN, "(")) goto fail;
-	if (!parse_expect(&lexer, &(struct token){}, TT_RPAREN, ")")) goto fail;
+
+	if (!parse_peek(lexer, &token))
+		goto fail;
+
+	if (TT_RPAREN != token.type) {
+		struct ast_node **head = &decl_func->decl;
+		struct ast_node *decl_param;
+next_arg:
+		if (!parse_peek(lexer, &token))
+			goto fail;
+
+		decl_param = ast_node_alloc(AST_NODE_DECL_FUNC, .lex_begin = lexer);
+		if (TT_IDENT != token.type)
+			goto fail;
+
+		if (!parse_expect(&lexer, &decl_param->type_identifier, TT_IDENT, "identifier"))
+			goto fail;
+
+		if (!parse_expect(&lexer, &decl_param->identifier, TT_IDENT, "identifier"))
+			goto fail;
+
+
+		if (!parse_peek(lexer, &token))
+			goto fail;
+
+		switch (token.type) {
+		case TT_COMMA:
+			parse_advance(&lexer);
+			*head = decl_param;
+			head = &decl_param->next;
+			goto next_arg;
+		case TT_RPAREN:
+			parse_advance(&lexer);
+			*head = decl_param;
+			head = &decl_param->next;
+			break;
+		default: goto fail;
+		}
+
+
+	} else {
+		if (!parse_expect(&lexer, &(struct token){}, TT_RPAREN, ")"))
+			goto fail;
+	}
+
 
 	if (!parse_peek(lexer, &token))
 		goto fail;
