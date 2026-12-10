@@ -365,12 +365,12 @@ extern void
 qbe_emit_func(FILE *f, const struct qbe_function *func)
 {
 	qbe_emit_linkage(f, func->linkage);
+	fprintf(f, "function ");
+	fprintf(f, "%c ", func->return_type.type);
+	qbe_emit_ident(f, func->ident);
+	fprintf(f, "(");
+	fprintf(f, ")\n");
 
-	fprintf(f,
-		"function %c $%.*s()\n",
-		func->return_type.type,
-		(int)func->ident.length, func->ident.s
-	);
 	fprintf(f, "{\n");
 	for (size_t i = 0; i < func->body.count; i++)
 		qbe_emit_block(f, &func->body.data[i], func->return_type);

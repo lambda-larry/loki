@@ -216,7 +216,7 @@ struct qbe_function {
 	struct qbe_linkage linkage;
 	struct qbe_abitype return_type;
 
-	struct qbe_sv ident;
+	struct qbe_ident ident;
 	bool variadic;
 	bool env;
 
