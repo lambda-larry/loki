@@ -27,6 +27,8 @@ struct string {
 #define lex_sv string
 #define qbe_sv string
 
+#define qbe_assert lk_assert
+
 #define sv_c(x) (struct string){.s = x, .length = sizeof (x) - 1, }
 
 extern bool sv_parse_i64(struct string sv, i64 *ret);

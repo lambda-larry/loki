@@ -20,6 +20,11 @@ typedef int64_t i64;
 typedef float  f32;
 typedef double f64;
 
+#ifndef qbe_assert
+#include <assert.h>
+#define qbe_assert(cond, msg) assert(cond)
+#endif
+
 #ifndef qbe_realloc
 #define qbe_realloc realloc
 extern void *realloc(void *p, size_t size);
