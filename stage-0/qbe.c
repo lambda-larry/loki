@@ -292,6 +292,9 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 
 		fprintf(f, "(");
 		for (size_t i = 0; i < inst->call.param.count; i++) {
+			if (inst->call.variadic && i == inst->call.variadic)
+				fprintf(f, "... , ");
+
 			fprintf(f, "%c ", (int)inst->call.param.data[i].type);
 			qbe_emit_value(f, inst->call.param.data[i]);
 			if (i + 1 < inst->call.param.count)

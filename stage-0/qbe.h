@@ -350,7 +350,7 @@ struct qbe_inst {
 		qbe_da(struct qbe_phi) phi;
 		struct {
 			bool env;
-			i32 variadic;
+			u32 variadic;
 			struct qbe_value name;
 			qbe_da(struct qbe_value) param;
 		} call;
