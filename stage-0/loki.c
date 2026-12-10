@@ -18,7 +18,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	switch (node->kind) {
 	case AST_NODE_NONE: lk_assert(false, "unreachable code");
 	case AST_NODE_MODULE:
-		analyze_symbol(node->decl, ok);
+		for (struct ast_node *head = node->decl; head; head = head->next)
+			analyze_symbol(head, ok);
 		analyze_symbol(node->next, ok);
 		return *ok;
 	case AST_NODE_DECL_FUNC:
@@ -139,7 +140,8 @@ analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok)
 	switch (node->kind) {
 	case AST_NODE_NONE: lk_assert(false, "unreachable code");
 	case AST_NODE_MODULE:
-		analyze_loop(node->decl, ctx, ok);
+		for (struct ast_node *head = node->decl; head; head = head->next)
+			analyze_loop(head, ctx, ok);
 		analyze_loop(node->next, ctx, ok);
 		return *ok;
 	case AST_NODE_DECL_FUNC:
