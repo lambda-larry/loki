@@ -1,12 +1,4 @@
-
-i32 hell()
-{
-	putchar(0x48);
-	putchar(0x45);
-	putchar(0x4C);
-	putchar(0x4C);
-	putchar(0x0A);
-}
+extern i32 putchar();
 
 extern i32 main()
 {
@@ -29,4 +21,13 @@ extern i32 main()
 
 
 	return i + j;
+}
+
+i32 hell()
+{
+	putchar(0x48);
+	putchar(0x45);
+	putchar(0x4C);
+	putchar(0x4C);
+	putchar(0x0A);
 }

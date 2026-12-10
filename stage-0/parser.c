@@ -587,10 +587,20 @@ parse_decl_func(struct lex *lex, struct ast_node **ret)
 	if (!parse_expect(&lexer, &(struct token){}, TT_LPAREN, "(")) goto fail;
 	if (!parse_expect(&lexer, &(struct token){}, TT_RPAREN, ")")) goto fail;
 
-	if (!parse_stmt_list(&lexer, &decl_func->stmt))
+	if (!parse_peek(lexer, &token))
 		goto fail;
 
-	decl_func->lex_end = decl_func->lex_end;
+	switch (token.type) {
+	default:
+		goto fail;
+	case TT_SEMICOLON:
+		decl_func->lex_end = lexer;
+		parse_advance(&lexer);
+		break;
+	case TT_LBRACE:
+		if (!parse_stmt_list(&lexer, &decl_func->stmt))
+			goto fail;
+	}
 
 	*lex = lexer;
 	*ret = decl_func;
