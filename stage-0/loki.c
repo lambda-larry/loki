@@ -21,7 +21,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		for (struct ast_node *head = node->decl; head; head = head->next) {
 			lk_assert(head->identifier.sv.s, "we always have an identifier for declaration");
 
-			symtab_insert(head->identifier, true);
+			head->symtab = symtab_insert(head->identifier, true);
 		}
 		for (struct ast_node *head = node->decl; head; head = head->next)
 			analyze_symbol(head, ok);
