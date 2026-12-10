@@ -18,6 +18,11 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	switch (node->kind) {
 	case AST_NODE_NONE: lk_assert(false, "unreachable code");
 	case AST_NODE_MODULE:
+		for (struct ast_node *head = node->decl; head; head = head->next) {
+			lk_assert(head->identifier.sv.s, "we always have an identifier for declaration");
+
+			symtab_insert(head->identifier, true);
+		}
 		for (struct ast_node *head = node->decl; head; head = head->next)
 			analyze_symbol(head, ok);
 		analyze_symbol(node->next, ok);
@@ -50,7 +55,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 			diag_note(symtab->token, "duplicated declaration is here");
 			goto fail;
 		} else {
-			node->symtab = symtab_insert(node->identifier);
+			node->symtab = symtab_insert(node->identifier, false);
 		}
 		analyze_symbol(node->next, ok);
 		return *ok;
@@ -87,6 +92,10 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_EXPR_LIT_NUM:
 		goto ok;
 	case AST_NODE_EXPR_CALL:
+		if (!symtab_find_scope_full(node->identifier.sv, &node->symtab)) {
+			diag_error(node->identifier, "function {} not declared");
+			goto fail;
+		}
 		for (struct ast_node *head = node->expr; head; head = head->next)
 			analyze_symbol(head, ok);
 		return *ok;

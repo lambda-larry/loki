@@ -94,6 +94,7 @@ extern bool file_load_string(const char *filename, struct string *out);
 struct symtab {
 	struct string symbol;
 	i32 id;
+	bool global;
 	struct token  token;
 	struct symtab *parent;
 	struct symtab *prev;
@@ -105,7 +106,7 @@ extern struct symtab *symtab_alloc(void);
 extern void symtab_enter(void);
 extern void symtab_close(void);
 
-extern struct symtab *symtab_insert(struct token token);
+extern struct symtab *symtab_insert(struct token token, bool global);
 
 extern bool symtab_find_scope_local(struct string symbol, struct symtab **ret);
 extern bool symtab_find_scope_full(struct string symbol, struct symtab **ret);

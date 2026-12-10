@@ -48,7 +48,7 @@ symtab_close(void)
 }
 
 extern struct symtab *
-symtab_insert(struct token token)
+symtab_insert(struct token token, bool global)
 {
 	static size_t g_id;
 	struct symtab *symtab = symtab_alloc();
@@ -57,6 +57,7 @@ symtab_insert(struct token token)
 	symtab->token    = token;
 	symtab->prev     = g_symtab_current;
 	symtab->id       = ++g_id;
+	symtab->global   = global;
 	return g_symtab_current = symtab;
 }
 
