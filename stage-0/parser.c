@@ -592,6 +592,7 @@ parse_decl_func(struct lex *lex, struct ast_node **ret)
 
 	switch (token.type) {
 	default:
+		diag_error(token, "expected semicolon or left-brace, got '{}' instead", token);
 		goto fail;
 	case TT_SEMICOLON:
 		decl_func->lex_end = lexer;
