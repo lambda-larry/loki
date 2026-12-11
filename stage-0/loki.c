@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <inttypes.h>
 
+#define set_recurse(func) [[maybe_unused]] typeof (func) *recurse = func;
+
 #define last_block(body) (&(body)->data[(body)->count - 1])
 
 static bool
@@ -15,6 +17,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	if (nullptr == node)
 		goto skip;
 
+	set_recurse(analyze_symbol);
+
 	switch (node->kind) {
 	case AST_NODE_NONE: lk_assert(false, "unreachable code");
 	case AST_NODE_MODULE:
@@ -24,8 +28,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 			head->symtab = symtab_insert(head->identifier, true);
 		}
 		for (struct ast_node *head = node->decl; head; head = head->next)
-			analyze_symbol(head, ok);
-		analyze_symbol(node->next, ok);
+			recurse(head, ok);
+		recurse(node->next, ok);
 		return *ok;
 	case AST_NODE_DECL_FUNC:
 		symtab_enter();
@@ -34,27 +38,27 @@ analyze_symbol(struct ast_node *node, bool *ok)
 
 			head->symtab = symtab_insert(head->identifier, false);
 		}
-		analyze_symbol(node->stmt, ok);
+		recurse(node->stmt, ok);
 		symtab_close();
-		analyze_symbol(node->next, ok);
+		recurse(node->next, ok);
 		return *ok;
 	case AST_NODE_DECL_FUNC_PARAM:
 		return *ok;
 	case AST_NODE_STMT_LIST:
 		symtab_enter();
-		analyze_symbol(node->stmt, ok);
+		recurse(node->stmt, ok);
 		symtab_close();
-		analyze_symbol(node->next, ok);
+		recurse(node->next, ok);
 		return *ok;
 	case AST_NODE_STMT_RET:
-		analyze_symbol(node->expr, ok);
-		analyze_symbol(node->next, ok);
+		recurse(node->expr, ok);
+		recurse(node->next, ok);
 		return *ok;
 	case AST_NODE_STMT_BREAK:
-		analyze_symbol(node->next, ok);
+		recurse(node->next, ok);
 		return *ok;
 	case AST_NODE_STMT_CONTINUE:
-		analyze_symbol(node->next, ok);
+		recurse(node->next, ok);
 		return *ok;
 	case AST_NODE_STMT_DECL_VAR:
 	{
@@ -66,28 +70,28 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		} else {
 			node->symtab = symtab_insert(node->identifier, false);
 		}
-		analyze_symbol(node->next, ok);
+		recurse(node->next, ok);
 		return *ok;
 	}
 	case AST_NODE_STMT_EXPR:
-		analyze_symbol(node->expr, ok);
-		analyze_symbol(node->next, ok);
+		recurse(node->expr, ok);
+		recurse(node->next, ok);
 		return *ok;
 	case AST_NODE_STMT_IF:
 	{
-		analyze_symbol(node->expr_cond, ok);
-		analyze_symbol(node->t_stmt, ok);
-		analyze_symbol(node->f_stmt, ok);
-		analyze_symbol(node->next, ok);
+		recurse(node->expr_cond, ok);
+		recurse(node->t_stmt, ok);
+		recurse(node->f_stmt, ok);
+		recurse(node->next, ok);
 		return *ok;
 	}
 	case AST_NODE_STMT_LOOP:
 	{
-		analyze_symbol(node->expr_cond, ok);
-		analyze_symbol(node->expr_updt, ok);
-		analyze_symbol(node->t_stmt, ok);
-		analyze_symbol(node->f_stmt, ok);
-		analyze_symbol(node->next, ok);
+		recurse(node->expr_cond, ok);
+		recurse(node->expr_updt, ok);
+		recurse(node->t_stmt, ok);
+		recurse(node->f_stmt, ok);
+		recurse(node->next, ok);
 		return *ok;
 	}
 	case AST_NODE_EXPR_VAR:
@@ -106,10 +110,10 @@ analyze_symbol(struct ast_node *node, bool *ok)
 			goto fail;
 		}
 		for (struct ast_node *head = node->expr; head; head = head->next)
-			analyze_symbol(head, ok);
+			recurse(head, ok);
 		return *ok;
 	case AST_NODE_EXPR_UN_NEG:
-		return analyze_symbol(node->expr, ok);
+		return recurse(node->expr, ok);
 
 	case AST_NODE_EXPR_BIN_ASS:
 	case AST_NODE_EXPR_BIN_ADD:
@@ -131,8 +135,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_EXPR_BIN_ULT:
 	case AST_NODE_EXPR_BIN_UGE:
 	case AST_NODE_EXPR_BIN_UGT:
-		analyze_symbol(node->lhs, ok);
-		analyze_symbol(node->rhs, ok);
+		recurse(node->lhs, ok);
+		recurse(node->rhs, ok);
 		return *ok;
 	case AST_NODE_LAST: lk_assert(false, "unreachable code");
 	}
@@ -153,27 +157,29 @@ analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok)
 	if (nullptr == node)
 		goto skip;
 
+	set_recurse(analyze_loop);
+
 	static i32 g_loop_cnt;
 
 	switch (node->kind) {
 	case AST_NODE_NONE: lk_assert(false, "unreachable code");
 	case AST_NODE_MODULE:
 		for (struct ast_node *head = node->decl; head; head = head->next)
-			analyze_loop(head, ctx, ok);
-		analyze_loop(node->next, ctx, ok);
+			recurse(head, ctx, ok);
+		recurse(node->next, ctx, ok);
 		return *ok;
 	case AST_NODE_DECL_FUNC:
-		analyze_loop(node->stmt, ctx, ok);
-		analyze_loop(node->next, ctx, ok);
+		recurse(node->stmt, ctx, ok);
+		recurse(node->next, ctx, ok);
 		return *ok;
 	case AST_NODE_DECL_FUNC_PARAM:
 		return *ok;
 	case AST_NODE_STMT_LIST:
-		analyze_loop(node->stmt, ctx, ok);
-		analyze_loop(node->next, ctx, ok);
+		recurse(node->stmt, ctx, ok);
+		recurse(node->next, ctx, ok);
 		return *ok;
 	case AST_NODE_STMT_RET:
-		analyze_loop(node->next, ctx, ok);
+		recurse(node->next, ctx, ok);
 		return *ok;
 	case AST_NODE_STMT_BREAK:
 		if (nullptr == ctx) {
@@ -184,7 +190,7 @@ analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok)
 		} else {
 			node->loop = ctx;
 		}
-		analyze_loop(node->next, ctx, ok);
+		recurse(node->next, ctx, ok);
 		return *ok;
 	case AST_NODE_STMT_CONTINUE:
 		if (nullptr == ctx) {
@@ -195,24 +201,24 @@ analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok)
 		} else {
 			node->loop = ctx;
 		}
-		analyze_loop(node->next, ctx, ok);
+		recurse(node->next, ctx, ok);
 		return *ok;
 	case AST_NODE_STMT_DECL_VAR:
-		analyze_loop(node->next, ctx, ok);
+		recurse(node->next, ctx, ok);
 		return *ok;
 	case AST_NODE_STMT_EXPR:
-		analyze_loop(node->next, ctx, ok);
+		recurse(node->next, ctx, ok);
 		return *ok;
 	case AST_NODE_STMT_IF:
-		analyze_loop(node->t_stmt, ctx, ok);
-		analyze_loop(node->f_stmt, ctx, ok);
-		analyze_loop(node->next, ctx, ok);
+		recurse(node->t_stmt, ctx, ok);
+		recurse(node->f_stmt, ctx, ok);
+		recurse(node->next, ctx, ok);
 		return *ok;
 	case AST_NODE_STMT_LOOP:
 		node->id = ++g_loop_cnt;
-		analyze_loop(node->t_stmt, node, ok);
-		analyze_loop(node->f_stmt, node, ok);
-		analyze_loop(node->next,   ctx,  ok);
+		recurse(node->t_stmt, node, ok);
+		recurse(node->f_stmt, node, ok);
+		recurse(node->next,   ctx,  ok);
 		return *ok;
 	default:
 		return *ok;
