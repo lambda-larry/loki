@@ -229,6 +229,10 @@ struct qbe_function {
 	qbe_da(struct qbe_block) body;
 };
 
+struct qbe_module {
+	qbe_da(struct qbe_function) funcs;
+};
+
 enum qbe_value_kind
 {
 	QBE_VALUE_KIND_IDENT,
@@ -369,3 +373,4 @@ extern void qbe_emit_value(FILE *f, struct qbe_value value);
 extern void qbe_emit_inst(FILE *f, const struct qbe_inst *inst);
 extern void qbe_emit_block(FILE *f, const struct qbe_block *block, struct qbe_abitype return_type);
 extern void qbe_emit_func(FILE *f, const struct qbe_function *func);
+extern void qbe_emit_module(FILE *f, const struct qbe_module *module);

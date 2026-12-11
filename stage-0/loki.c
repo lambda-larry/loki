@@ -430,28 +430,16 @@ main(int argc, const char *argv[argc])
 	// {{{ QBE
 
 	log_info("emiting");
-	struct module {
-		qbe_da(struct qbe_function) funcs;
-	};
+	struct qbe_module module = {};
 
-	struct module module = {};
-
-	for (struct ast_node *head = ast_module->decl; head; head = head->next) {
-		if (!head->stmt)
-			continue;
-
-		struct qbe_function func = {};
-		if (!emit_qbe(head, 0, &func, nullptr, &(bool){true}))
-			return 4;
-		qbe_da_append(&module.funcs, func);
-	}
+	if (!emit_qbe(ast_module, 0, &module, nullptr, &(bool){true}))
+		return 4;
 
 	// }}}
 
 	// {{{ emit asm
 	FILE *f = stdout;
-	for (size_t i = 0; i < module.funcs.count; i++)
-		qbe_emit_func(f, &module.funcs.data[i]);
+	qbe_emit_module(f, &module);
 	fclose(f);
 
 	// }}}

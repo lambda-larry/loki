@@ -410,3 +410,9 @@ qbe_emit_func(FILE *f, const struct qbe_function *func)
 	fprintf(f, "}\n");
 }
 
+extern void
+qbe_emit_module(FILE *f, const struct qbe_module *module)
+{
+	for (size_t i = 0; i < module->funcs.count; i++)
+		qbe_emit_func(f, &module->funcs.data[i]);
+}
