@@ -39,6 +39,8 @@ extern bool sv_eq(struct string lhs, struct string rhs);
 
 #include "lex.h"
 
+#define set_recurse(func) [[maybe_unused]] typeof (func) *recurse = func;
+
 #include <stdio.h>
 
 
@@ -212,5 +214,7 @@ extern bool parse_stmt_list(struct lex *lex, struct ast_node **ret);
 extern bool parse_stmt_ret(struct lex *lex, struct ast_node **ret);
 extern bool parse_stmt(struct lex *lex, struct ast_node **ret);
 extern bool parse_expr(struct lex *lex, int precedence, struct ast_node **ret);
+
+extern bool emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok);
 
 #endif
