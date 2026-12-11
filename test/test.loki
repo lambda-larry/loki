@@ -15,21 +15,22 @@ extern i32 main(i32 argc, i32 argv)
 		j = 3;
 	}
 
-	hell();
-	hell();
-	hell();
+	hell(argc);
 
 
 	return i + j + argc;
 }
 
-i32 hell()
+i32 hell(i32 i)
 {
-	putchar(0x48);
-	putchar(0x45);
-	putchar(0x4C);
-	putchar(0x4C);
-	putchar(0x0A);
+	i32 ii = 0;
+	loop ii <- i; ii = ii + 1 {
+		putchar(0x48);
+		putchar(0x45);
+		putchar(0x4C);
+		putchar(0x4C);
+		putchar(0x0A);
+	}
 
 	return 0;
 }
