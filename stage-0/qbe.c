@@ -3,6 +3,12 @@
 
 #include <inttypes.h>
 
+static void
+qbe_emit_sv(FILE *f, const char *prefix, struct qbe_sv sv)
+{
+	fprintf(f, "%s%.*s", prefix ? prefix : "", (int)sv.length, sv.s);
+}
+
 extern void
 qbe_emit_linkage(FILE *f, struct qbe_linkage linkage)
 {
@@ -365,6 +371,23 @@ qbe_emit_block(FILE *f, const struct qbe_block *block, struct qbe_abitype return
 }
 
 extern void
+qbe_emit_abitype(FILE *f, struct qbe_abitype abitype)
+{
+	switch (abitype.type) {
+	case QBE_BT_NONE:    qbe_assert(false, "unreachable code"); break;
+	case QBE_ABI_WORD:   fprintf(f, "w");  break;
+	case QBE_ABI_LONG:   fprintf(f, "l");  break;
+	case QBE_ABI_SINGLE: fprintf(f, "s");  break;
+	case QBE_ABI_DOUBLE: fprintf(f, "d");  break;
+	case QBE_ABI_UBYTE:  fprintf(f, "ub"); break;
+	case QBE_ABI_UHALF:  fprintf(f, "uh"); break;
+	case QBE_ABI_SBYTE:  fprintf(f, "sb"); break;
+	case QBE_ABI_SHALF:  fprintf(f, "sh"); break;
+	case QBE_ABI_IDENT:  qbe_emit_sv(f, ":", abitype.ident); break;
+	}
+}
+
+extern void
 qbe_emit_func(FILE *f, const struct qbe_function *func)
 {
 	qbe_emit_linkage(f, func->linkage);
@@ -372,6 +395,13 @@ qbe_emit_func(FILE *f, const struct qbe_function *func)
 	fprintf(f, "%c ", func->return_type.type);
 	qbe_emit_ident(f, func->ident);
 	fprintf(f, "(");
+	for (size_t i = 0; i < func->params.count; i++) {
+		qbe_emit_abitype(f, func->params.data[i].arg);
+		fprintf(f, " ");
+		qbe_emit_sv(f, "%", func->params.data[i].ident);
+		if (i + 1 < func->params.count)
+			fprintf(f, ", ");
+	}
 	fprintf(f, ")\n");
 
 	fprintf(f, "{\n");

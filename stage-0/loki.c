@@ -28,8 +28,17 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		analyze_symbol(node->next, ok);
 		return *ok;
 	case AST_NODE_DECL_FUNC:
+		symtab_enter();
+		for (struct ast_node *head = node->decl; head; head = head->next) {
+			lk_assert(head->identifier.sv.s, "we always have an identifier for declaration");
+
+			head->symtab = symtab_insert(head->identifier, false);
+		}
 		analyze_symbol(node->stmt, ok);
+		symtab_close();
 		analyze_symbol(node->next, ok);
+		return *ok;
+	case AST_NODE_DECL_FUNC_PARAM:
 		return *ok;
 	case AST_NODE_STMT_LIST:
 		symtab_enter();
@@ -157,6 +166,8 @@ analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok)
 		analyze_loop(node->stmt, ctx, ok);
 		analyze_loop(node->next, ctx, ok);
 		return *ok;
+	case AST_NODE_DECL_FUNC_PARAM:
+		return *ok;
 	case AST_NODE_STMT_LIST:
 		analyze_loop(node->stmt, ctx, ok);
 		analyze_loop(node->next, ctx, ok);
@@ -249,14 +260,54 @@ ast_emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool
 			.ident.global     = node->symtab->global,
 			.return_type.type = QBE_ABI_WORD,
 		};
-		struct qbe_block block = {
+
+		for (struct ast_node *head = node->decl; head; head = head->next) {
+			const struct qbe_param param = {
+				.arg.type = QBE_ABI_WORD,
+				.ident    = head->identifier.sv,
+			};
+			qbe_da_append(&func->params, param);
+		}
+
+		struct qbe_block blk_start = {
 			 .label.name = sv_c("start"),
+		};
+		for (struct ast_node *head = node->decl; head; head = head->next) {
+			const struct symtab *symtab = head->symtab;
+			const struct qbe_value dst = qbe_value_ident_sv(
+				QBE_BT_LONG,
+				symtab->symbol,
+				.ident.id = symtab->id
+			);
+			const struct qbe_inst insts[] = {
+				{
+					.kind      = QBE_INST_KIND_ALLOC,
+					.dst       = dst,
+					.size      = qbe_value_decimal(QBE_BT_LONG, 4),
+					.alignment = 4,
+				},
+				{
+					.kind      = QBE_INST_KIND_STORE,
+					.dst       = dst,
+					.src       = qbe_value_ident_sv(QBE_BT_WORD, head->identifier.sv),
+				},
+			};
+			for (size_t i = 0; i < LEN(insts); i++)
+				qbe_da_append(&blk_start.inst, insts[i]);
+		}
+		qbe_da_append(&func->body, blk_start);
+
+		struct qbe_block blk_body = {
+			 .label.name = sv_c("body"),
 			 .jmp.kind   = QBE_JMP_KIND_RET,
 		};
-		qbe_da_append(&func->body, block);
+		qbe_da_append(&func->body, blk_body);
+
 
 		return ast_emit_qbe(node->stmt, m, &func->body, param_2, ok);
 	}
+	case AST_NODE_DECL_FUNC_PARAM:
+		return *ok;
 	case AST_NODE_STMT_LIST:
 	{
 		struct ast_node *stmt = node;
@@ -1175,6 +1226,9 @@ main(int argc, const char *argv[argc])
 	struct module module = {};
 
 	for (struct ast_node *head = ast_module->decl; head; head = head->next) {
+		if (!head->stmt)
+			continue;
+
 		struct qbe_function func = {};
 		if (!ast_emit_qbe(head, 0, &func, nullptr, &(bool){true}))
 			return 4;

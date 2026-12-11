@@ -1,6 +1,8 @@
 #ifndef LOKI_H
 #define LOKI_H
 
+#define LEN(X) (sizeof (X) / sizeof (X)[0])
+
 #include <stdint.h>
 #include <stddef.h>
 
