@@ -32,6 +32,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		recurse(node->next, ok);
 		return *ok;
 	case AST_NODE_DECL_FUNC:
+		symtab_reset();
 		symtab_enter();
 		for (struct ast_node *head = node->decl; head; head = head->next) {
 			lk_assert(head->identifier.sv.s, "we always have an identifier for declaration");
@@ -169,6 +170,7 @@ analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok)
 		recurse(node->next, ctx, ok);
 		return *ok;
 	case AST_NODE_DECL_FUNC:
+		g_loop_cnt = 0;
 		recurse(node->stmt, ctx, ok);
 		recurse(node->next, ctx, ok);
 		return *ok;

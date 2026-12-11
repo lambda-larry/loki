@@ -119,6 +119,7 @@ struct symtab {
 extern struct symtab *g_symtab_current;
 
 extern struct symtab *symtab_alloc(void);
+extern void symtab_reset(void);
 extern void symtab_enter(void);
 extern void symtab_close(void);
 

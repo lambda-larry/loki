@@ -47,16 +47,23 @@ symtab_close(void)
 	g_symtab_current = g_symtab_current->parent;
 }
 
+static size_t g_id;
+
+extern void
+symtab_reset(void)
+{
+	g_id = 0;
+}
+
 extern struct symtab *
 symtab_insert(struct token token, bool global)
 {
-	static size_t g_id;
 	struct symtab *symtab = symtab_alloc();
 	symtab->parent   = g_symtab_current->parent;
 	symtab->symbol   = token.sv;
 	symtab->token    = token;
 	symtab->prev     = g_symtab_current;
-	symtab->id       = ++g_id;
+	symtab->id       = global ? 0 : ++g_id;
 	symtab->global   = global;
 	return g_symtab_current = symtab;
 }
