@@ -95,10 +95,22 @@ extern void diag_error(struct token token, const char *fmt, ...);
 
 extern bool file_load_string(const char *filename, struct string *out);
 
+enum type_kind
+{
+	T_I32,
+	T_FUNC,
+};
+
+struct type {
+	enum type_kind kind;
+	u32 param_count;
+};
+
 struct symtab {
 	struct string symbol;
 	i32 id;
 	bool global;
+	struct type   type;
 	struct token  token;
 	struct symtab *parent;
 	struct symtab *prev;
