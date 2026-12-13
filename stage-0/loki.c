@@ -17,6 +17,12 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		for (struct ast_node *head = node->decl; head; head = head->next) {
 			lk_assert(head->identifier.sv.s, "we always have an identifier for declaration");
 
+			struct symtab *symtab = {};
+			if (symtab_find_scope_local(head->identifier.sv, &symtab)) {
+				diag_error(head->identifier, "global symbol {} already declared");
+				diag_note(symtab->token, "declared here");
+				return *ok = false;
+			}
 			head->symtab = symtab_insert(head->identifier, true);
 		}
 		for (struct ast_node *head = node->decl; head; head = head->next)
