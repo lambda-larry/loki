@@ -88,6 +88,7 @@ lex_start:
 	  "/*"          {             goto lex_comment;    }
 
 	  "extern"   { return RET(TT_KW_EXTERN);   }
+	  "static"   { return RET(TT_KW_STATIC);   }
 	  "return"   { return RET(TT_KW_RETURN);   }
 	  "if"       { return RET(TT_KW_IF);       }
 	  "else"     { return RET(TT_KW_ELSE);     }

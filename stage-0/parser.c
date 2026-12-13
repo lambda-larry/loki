@@ -574,8 +574,12 @@ parse_decl_func(struct lex *lex, struct ast_node **ret)
 		parse_advance(&lexer);
 		decl_func->external = true;
 		break;
+	case TT_KW_STATIC:
+		parse_advance(&lexer);
+		decl_func->external = false;
+		break;
 	default:
-		log_todo("restrict this grammar");
+		goto fail;
 	}
 
 	if (!parse_expect(&lexer, &(struct token){}, TT_IDENT, "identifier"))

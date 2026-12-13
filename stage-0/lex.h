@@ -37,6 +37,7 @@ enum token_type : int16_t
 	TT_RBRACE,
 	TT_SEMICOLON,
 	TT_KW_EXTERN,
+	TT_KW_STATIC,
 	TT_KW_RETURN,
 	TT_KW_IF,
 	TT_KW_ELSE,
