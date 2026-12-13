@@ -333,7 +333,13 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 		case M_EXPR_LVALUE:
 		{
 			struct symtab *symtab = node->symtab;
-			struct qbe_value dst = qbe_value_ident_sv(QBE_BT_WORD, symtab->symbol, .ident.id = symtab->id);
+			struct qbe_value dst = qbe_value_ident_sv(
+				QBE_BT_WORD,
+				symtab->symbol,
+				.ident.id = symtab->id,
+				.ident.global = symtab->global
+			);
+
 			*ret = dst;
 			return *ok = true;
 		}
@@ -344,7 +350,12 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 			struct qbe_inst inst = {
 				.kind = QBE_INST_KIND_LOAD,
 				.dst  = *ret = dst,
-				.src  = qbe_value_ident_sv(QBE_BT_WORD, symtab->symbol, .ident.id = symtab->id),
+				.src  = qbe_value_ident_sv(
+					QBE_BT_WORD,
+					symtab->symbol,
+					.ident.id = symtab->id,
+					.ident.global = symtab->global
+				),
 			};
 			qbe_da_append(&last_block(body)->inst, inst);
 			return *ok = true;
