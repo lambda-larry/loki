@@ -112,6 +112,7 @@ struct symtab {
 	struct string symbol;
 	i32 id;
 	bool global;
+	bool external;
 	struct type   type;
 	struct token  token;
 	struct symtab *parent;
@@ -125,7 +126,7 @@ extern void symtab_reset(void);
 extern void symtab_enter(void);
 extern void symtab_close(void);
 
-extern struct symtab *symtab_insert(struct token token, bool global);
+extern struct symtab *symtab_insert(struct token token, bool global, bool external);
 
 extern bool symtab_find_scope_local(struct string symbol, struct symtab **ret);
 extern bool symtab_find_scope_full(struct string symbol, struct symtab **ret);

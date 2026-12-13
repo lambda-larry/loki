@@ -336,6 +336,7 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 			struct qbe_value dst = qbe_value_ident_sv(
 				QBE_BT_WORD,
 				symtab->symbol,
+				.external = symtab->external,
 				.ident.id = symtab->id,
 				.ident.global = symtab->global
 			);
@@ -353,6 +354,7 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 				.src  = qbe_value_ident_sv(
 					QBE_BT_WORD,
 					symtab->symbol,
+					.external = symtab->external,
 					.ident.id = symtab->id,
 					.ident.global = symtab->global
 				),

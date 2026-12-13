@@ -23,7 +23,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 				diag_note(symtab->token, "declared here");
 				return *ok = false;
 			}
-			head->symtab = symtab_insert(head->identifier, true);
+			head->symtab = symtab_insert(head->identifier, true, head->external);
 		}
 		for (struct ast_node *head = node->decl; head; head = head->next)
 			recurse(head, ok);
@@ -35,7 +35,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		for (struct ast_node *head = node->decl; head; head = head->next) {
 			lk_assert(head->identifier.sv.s, "we always have an identifier for declaration");
 
-			head->symtab = symtab_insert(head->identifier, false);
+			head->symtab = symtab_insert(head->identifier, false, head->external);
 		}
 		recurse(node->stmt, ok);
 		symtab_close();
@@ -67,7 +67,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 			diag_note(symtab->token, "duplicated declaration is here");
 			goto fail;
 		} else {
-			node->symtab = symtab_insert(node->identifier, false);
+			node->symtab = symtab_insert(node->identifier, false, node->external);
 		}
 		recurse(node->next, ok);
 		return *ok;
