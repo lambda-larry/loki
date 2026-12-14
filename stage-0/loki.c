@@ -123,6 +123,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		return recurse(node->expr, ok);
 
 	case AST_NODE_EXPR_BIN_ASS:
+	case AST_NODE_EXPR_BIN_COMP_ADD:
 	case AST_NODE_EXPR_BIN_ADD:
 	case AST_NODE_EXPR_BIN_SUB:
 	case AST_NODE_EXPR_BIN_MUL:
@@ -364,6 +365,7 @@ analyze_typecheck(struct ast_node *node, bool *ok)
 		recurse(node->expr, ok);
 		return *ok;
 	case AST_NODE_EXPR_BIN_ASS:
+	case AST_NODE_EXPR_BIN_COMP_ADD:
 	case AST_NODE_EXPR_BIN_ADD:
 	case AST_NODE_EXPR_BIN_SUB:
 	case AST_NODE_EXPR_BIN_MUL:

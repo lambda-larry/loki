@@ -199,6 +199,7 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 		[TT_SLASHMINUS]     = true,
 		[TT_PERCENTPLUS]    = true,
 		[TT_PERCENTMINUS]   = true,
+		[TT_PLUSEQUAL]      = true,
 	};
 
 	static const bool is_left_assoc[TT_LAST] = {
@@ -230,6 +231,7 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 	static const int op_prec[TT_LAST] = {
 		[TT_COMMA]          = 01,
 		[TT_EQUAL]          = 05,
+		[TT_PLUSEQUAL]      = 05,
 		[TT_BARBAR]         = 10,
 		[TT_AMPAMP]         = 20,
 		[TT_BAR]            = 30,
@@ -282,6 +284,7 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 			[TT_PERCENTPLUS]    = AST_NODE_EXPR_BIN_SMOD,
 			[TT_PERCENTMINUS]   = AST_NODE_EXPR_BIN_UMOD,
 			[TT_COMMA]          = AST_NODE_EXPR_BIN_SEQ,
+			[TT_PLUSEQUAL]      = AST_NODE_EXPR_BIN_COMP_ADD,
 		};
 		lhs_expr = ast_node_alloc(tok_to_ast[token.type], .lex_begin = lexer, .lhs = lhs_expr);
 

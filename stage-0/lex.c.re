@@ -123,6 +123,8 @@ lex_start:
 	  "<-"  { return RET(TT_LT_MINUS);       }
 	  "<+"  { return RET(TT_LT_PLUS);        }
 
+	  "+="  { return RET(TT_PLUSEQUAL);  }
+
 	  "++"  { return RET(TT_PLUSPLUS);   }
 	  "--"  { return RET(TT_MINUSMINUS); }
 
