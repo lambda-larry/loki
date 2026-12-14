@@ -661,9 +661,9 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 
 		return *ok;
 	}
-	case AST_NODE_EXPR_BIN_DIV:
+	case AST_NODE_EXPR_BIN_SDIV:
 	{
-		lk_assert(M_EXPR_RVALUE == m, "can only have div as rvalue");
+		lk_assert(M_EXPR_RVALUE == m, "can only have signed division as rvalue");
 
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
@@ -675,6 +675,28 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
 		struct qbe_inst inst = {
 			.kind = QBE_INST_KIND_DIV,
+			.dst  = *ret = dst,
+			.lhs  = lhs,
+			.rhs  = rhs,
+		};
+		qbe_da_append(&last_block(body)->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_UDIV:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have unsigned division as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value lhs = {}, rhs = {};
+
+		recurse(node->lhs, m, body, &lhs, ok);
+		recurse(node->rhs, m, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_UDIV,
 			.dst  = *ret = dst,
 			.lhs  = lhs,
 			.rhs  = rhs,

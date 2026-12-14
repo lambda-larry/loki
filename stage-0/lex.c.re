@@ -134,7 +134,8 @@ lex_start:
 	  "+"   { return RET(TT_PLUS);         }
 	  "-"   { return RET(TT_MINUS);        }
 	  "*"   { return RET(TT_ASTERISK);     }
-	  "/"   { return RET(TT_SLASH);        }
+	  "/+"  { return RET(TT_SLASHPLUS);    }
+	  "/-"  { return RET(TT_SLASHMINUS);   }
 	  "%+"  { return RET(TT_PERCENTPLUS);  }
 	  "%-"  { return RET(TT_PERCENTMINUS); }
 	  "("   { return RET(TT_LPAREN);       }

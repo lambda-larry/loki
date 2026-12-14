@@ -194,7 +194,8 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 		[TT_PLUS]           = true,
 		[TT_MINUS]          = true,
 		[TT_ASTERISK]       = true,
-		[TT_SLASH]          = true,
+		[TT_SLASHPLUS]      = true,
+		[TT_SLASHMINUS]     = true,
 		[TT_PERCENTPLUS]    = true,
 		[TT_PERCENTMINUS]   = true,
 	};
@@ -218,7 +219,8 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 		[TT_PLUS]           = true,
 		[TT_MINUS]          = true,
 		[TT_ASTERISK]       = true,
-		[TT_SLASH]          = true,
+		[TT_SLASHPLUS]      = true,
+		[TT_SLASHMINUS]     = true,
 		[TT_PERCENTPLUS]    = true,
 		[TT_PERCENTMINUS]   = true,
 	};
@@ -243,7 +245,8 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 		[TT_PLUS]           = 70,
 		[TT_MINUS]          = 70,
 		[TT_ASTERISK]       = 80,
-		[TT_SLASH]          = 80,
+		[TT_SLASHPLUS]      = 80,
+		[TT_SLASHMINUS]     = 80,
 		[TT_PERCENTPLUS]    = 80,
 		[TT_PERCENTMINUS]   = 80,
 	};
@@ -271,7 +274,8 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 			[TT_PLUS]           = AST_NODE_EXPR_BIN_ADD,
 			[TT_MINUS]          = AST_NODE_EXPR_BIN_SUB,
 			[TT_ASTERISK]       = AST_NODE_EXPR_BIN_MUL,
-			[TT_SLASH]          = AST_NODE_EXPR_BIN_DIV,
+			[TT_SLASHPLUS]      = AST_NODE_EXPR_BIN_SDIV,
+			[TT_SLASHMINUS]     = AST_NODE_EXPR_BIN_UDIV,
 			[TT_PERCENTPLUS]    = AST_NODE_EXPR_BIN_SMOD,
 			[TT_PERCENTMINUS]   = AST_NODE_EXPR_BIN_UMOD,
 		};

@@ -46,7 +46,7 @@ static i32 print_int(i32 i)
 {
 	if i {
 		i32 n = i %- 10;
-		print_int(i / 10);
+		print_int(i /- 10);
 		putchar(0x30 + n);
 	}
 

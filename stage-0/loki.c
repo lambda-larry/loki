@@ -126,7 +126,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_EXPR_BIN_ADD:
 	case AST_NODE_EXPR_BIN_SUB:
 	case AST_NODE_EXPR_BIN_MUL:
-	case AST_NODE_EXPR_BIN_DIV:
+	case AST_NODE_EXPR_BIN_SDIV:
+	case AST_NODE_EXPR_BIN_UDIV:
 	case AST_NODE_EXPR_BIN_SMOD:
 	case AST_NODE_EXPR_BIN_UMOD:
 	case AST_NODE_EXPR_BIN_BAND:
@@ -365,7 +366,8 @@ analyze_typecheck(struct ast_node *node, bool *ok)
 	case AST_NODE_EXPR_BIN_ADD:
 	case AST_NODE_EXPR_BIN_SUB:
 	case AST_NODE_EXPR_BIN_MUL:
-	case AST_NODE_EXPR_BIN_DIV:
+	case AST_NODE_EXPR_BIN_SDIV:
+	case AST_NODE_EXPR_BIN_UDIV:
 	case AST_NODE_EXPR_BIN_SMOD:
 	case AST_NODE_EXPR_BIN_UMOD:
 	case AST_NODE_EXPR_BIN_BAND:
