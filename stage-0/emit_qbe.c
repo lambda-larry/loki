@@ -630,6 +630,321 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 
 		return *ok;
 	}
+	case AST_NODE_EXPR_BIN_COMP_SUB:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have assignment as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value dst = {};
+		struct qbe_value lhs = {};
+		struct qbe_value rhs = {};
+
+		recurse(node->lhs, M_EXPR_LVALUE, body, &dst, ok);
+		recurse(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		recurse(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		const struct qbe_value src = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		const struct qbe_inst insts[] = {
+			{
+				.kind = QBE_INST_KIND_SUB,
+				.dst  = src,
+				.lhs  = lhs,
+				.rhs  = rhs,
+			},
+			{
+				.kind = QBE_INST_KIND_STORE,
+				.dst  = dst,
+				.src  = src,
+			},
+		};
+		for (size_t i = 0; i < LEN(insts); i++)
+			qbe_da_append(&last_block(body)->inst, insts[i]);
+
+		*ret = src;
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_COMP_MUL:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have assignment as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value dst = {};
+		struct qbe_value lhs = {};
+		struct qbe_value rhs = {};
+
+		recurse(node->lhs, M_EXPR_LVALUE, body, &dst, ok);
+		recurse(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		recurse(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		const struct qbe_value src = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		const struct qbe_inst insts[] = {
+			{
+				.kind = QBE_INST_KIND_MUL,
+				.dst  = src,
+				.lhs  = lhs,
+				.rhs  = rhs,
+			},
+			{
+				.kind = QBE_INST_KIND_STORE,
+				.dst  = dst,
+				.src  = src,
+			},
+		};
+		for (size_t i = 0; i < LEN(insts); i++)
+			qbe_da_append(&last_block(body)->inst, insts[i]);
+
+		*ret = src;
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_COMP_SDIV:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have assignment as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value dst = {};
+		struct qbe_value lhs = {};
+		struct qbe_value rhs = {};
+
+		recurse(node->lhs, M_EXPR_LVALUE, body, &dst, ok);
+		recurse(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		recurse(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		const struct qbe_value src = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		const struct qbe_inst insts[] = {
+			{
+				.kind = QBE_INST_KIND_DIV,
+				.dst  = src,
+				.lhs  = lhs,
+				.rhs  = rhs,
+			},
+			{
+				.kind = QBE_INST_KIND_STORE,
+				.dst  = dst,
+				.src  = src,
+			},
+		};
+		for (size_t i = 0; i < LEN(insts); i++)
+			qbe_da_append(&last_block(body)->inst, insts[i]);
+
+		*ret = src;
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_COMP_UDIV:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have assignment as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value dst = {};
+		struct qbe_value lhs = {};
+		struct qbe_value rhs = {};
+
+		recurse(node->lhs, M_EXPR_LVALUE, body, &dst, ok);
+		recurse(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		recurse(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		const struct qbe_value src = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		const struct qbe_inst insts[] = {
+			{
+				.kind = QBE_INST_KIND_UDIV,
+				.dst  = src,
+				.lhs  = lhs,
+				.rhs  = rhs,
+			},
+			{
+				.kind = QBE_INST_KIND_STORE,
+				.dst  = dst,
+				.src  = src,
+			},
+		};
+		for (size_t i = 0; i < LEN(insts); i++)
+			qbe_da_append(&last_block(body)->inst, insts[i]);
+
+		*ret = src;
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_COMP_SMOD:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have assignment as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value dst = {};
+		struct qbe_value lhs = {};
+		struct qbe_value rhs = {};
+
+		recurse(node->lhs, M_EXPR_LVALUE, body, &dst, ok);
+		recurse(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		recurse(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		const struct qbe_value src = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		const struct qbe_inst insts[] = {
+			{
+				.kind = QBE_INST_KIND_REM,
+				.dst  = src,
+				.lhs  = lhs,
+				.rhs  = rhs,
+			},
+			{
+				.kind = QBE_INST_KIND_STORE,
+				.dst  = dst,
+				.src  = src,
+			},
+		};
+		for (size_t i = 0; i < LEN(insts); i++)
+			qbe_da_append(&last_block(body)->inst, insts[i]);
+
+		*ret = src;
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_COMP_UMOD:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have assignment as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value dst = {};
+		struct qbe_value lhs = {};
+		struct qbe_value rhs = {};
+
+		recurse(node->lhs, M_EXPR_LVALUE, body, &dst, ok);
+		recurse(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		recurse(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		const struct qbe_value src = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		const struct qbe_inst insts[] = {
+			{
+				.kind = QBE_INST_KIND_UREM,
+				.dst  = src,
+				.lhs  = lhs,
+				.rhs  = rhs,
+			},
+			{
+				.kind = QBE_INST_KIND_STORE,
+				.dst  = dst,
+				.src  = src,
+			},
+		};
+		for (size_t i = 0; i < LEN(insts); i++)
+			qbe_da_append(&last_block(body)->inst, insts[i]);
+
+		*ret = src;
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_COMP_BAND:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have assignment as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value dst = {};
+		struct qbe_value lhs = {};
+		struct qbe_value rhs = {};
+
+		recurse(node->lhs, M_EXPR_LVALUE, body, &dst, ok);
+		recurse(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		recurse(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		const struct qbe_value src = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		const struct qbe_inst insts[] = {
+			{
+				.kind = QBE_INST_KIND_BAND,
+				.dst  = src,
+				.lhs  = lhs,
+				.rhs  = rhs,
+			},
+			{
+				.kind = QBE_INST_KIND_STORE,
+				.dst  = dst,
+				.src  = src,
+			},
+		};
+		for (size_t i = 0; i < LEN(insts); i++)
+			qbe_da_append(&last_block(body)->inst, insts[i]);
+
+		*ret = src;
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_COMP_BOR:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have assignment as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value dst = {};
+		struct qbe_value lhs = {};
+		struct qbe_value rhs = {};
+
+		recurse(node->lhs, M_EXPR_LVALUE, body, &dst, ok);
+		recurse(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		recurse(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		const struct qbe_value src = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		const struct qbe_inst insts[] = {
+			{
+				.kind = QBE_INST_KIND_BOR,
+				.dst  = src,
+				.lhs  = lhs,
+				.rhs  = rhs,
+			},
+			{
+				.kind = QBE_INST_KIND_STORE,
+				.dst  = dst,
+				.src  = src,
+			},
+		};
+		for (size_t i = 0; i < LEN(insts); i++)
+			qbe_da_append(&last_block(body)->inst, insts[i]);
+
+		*ret = src;
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_COMP_BXOR:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have assignment as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value dst = {};
+		struct qbe_value lhs = {};
+		struct qbe_value rhs = {};
+
+		recurse(node->lhs, M_EXPR_LVALUE, body, &dst, ok);
+		recurse(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		recurse(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		const struct qbe_value src = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		const struct qbe_inst insts[] = {
+			{
+				.kind = QBE_INST_KIND_BXOR,
+				.dst  = src,
+				.lhs  = lhs,
+				.rhs  = rhs,
+			},
+			{
+				.kind = QBE_INST_KIND_STORE,
+				.dst  = dst,
+				.src  = src,
+			},
+		};
+		for (size_t i = 0; i < LEN(insts); i++)
+			qbe_da_append(&last_block(body)->inst, insts[i]);
+
+		*ret = src;
+
+		return *ok;
+	}
 	case AST_NODE_EXPR_BIN_ADD:
 	{
 		lk_assert(M_EXPR_RVALUE == m, "lvalue has not been implemented yet");

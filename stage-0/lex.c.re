@@ -123,7 +123,16 @@ lex_start:
 	  "<-"  { return RET(TT_LT_MINUS);       }
 	  "<+"  { return RET(TT_LT_PLUS);        }
 
-	  "+="  { return RET(TT_PLUSEQUAL);  }
+	  "+="  { return RET(TT_PLUSEQUAL);         }
+	  "-="  { return RET(TT_MINUSEQUAL);        }
+	  "*="  { return RET(TT_ASTERISKEQUAL);     }
+	  "/+=" { return RET(TT_SLASHPLUSEQUAL);    }
+	  "/-=" { return RET(TT_SLASHMINUSEQUAL);   }
+	  "%+=" { return RET(TT_PERCENTPLUSEQUAL);  }
+	  "%-=" { return RET(TT_PERCENTMINUSEQUAL); }
+	  "&="  { return RET(TT_AMPEQUAL);          }
+	  "|="  { return RET(TT_BAREQUAL);          }
+	  "^="  { return RET(TT_CARETEQUAL);        }
 
 	  "++"  { return RET(TT_PLUSPLUS);   }
 	  "--"  { return RET(TT_MINUSMINUS); }
