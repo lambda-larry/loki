@@ -582,7 +582,7 @@ parse_decl_func(struct lex *lex, struct ast_node **ret)
 		goto fail;
 	}
 
-	if (!parse_expect(&lexer, &(struct token){}, TT_IDENT, "identifier"))
+	if (!parse_expect(&lexer, &decl_func->type_identifier, TT_IDENT, "identifier"))
 		goto fail;
 
 	if (!parse_expect(&lexer, &decl_func->identifier, TT_IDENT, "identifier"))
@@ -662,15 +662,118 @@ fail:
 }
 
 extern bool
+parse_decl_gvar(struct lex *lex, struct ast_node **ret)
+{
+	size_t node_chkp = nodes_cnt;
+	struct lex lexer = *lex;
+	struct ast_node *decl_gvar = ast_node_alloc(AST_NODE_DECL_GVAR, .lex_begin = lexer);
+
+	struct token token = {};
+	if (!parse_peek(lexer, &token))
+		goto fail;
+
+	switch (token.type) {
+	case TT_KW_EXTERN:
+		parse_advance(&lexer);
+		decl_gvar->external = true;
+		break;
+	case TT_KW_STATIC:
+		parse_advance(&lexer);
+		decl_gvar->external = false;
+		break;
+	default:
+		goto fail;
+	}
+
+	if (!parse_expect(&lexer, &decl_gvar->type_identifier, TT_IDENT, "identifier"))
+		goto fail;
+
+	if (!parse_expect(&lexer, &decl_gvar->identifier, TT_IDENT, "identifier"))
+		goto fail;
+
+	if (!parse_peek(lexer, &token))
+		goto fail;
+
+	switch (token.type) {
+	default: goto fail;
+	case TT_EQUAL:
+		parse_advance(&lexer);
+
+		if (!parse_expr(&lexer, 0, &decl_gvar->expr))
+			goto fail;
+
+		[[fallthrough]];
+	case TT_SEMICOLON:
+		decl_gvar->lex_end = lexer;
+		if (!parse_expect(&lexer, &(struct token){}, TT_SEMICOLON, ";"))
+			goto fail;
+
+		break;
+	}
+
+
+	*lex = lexer;
+	*ret = decl_gvar;
+	return true;
+
+fail:
+	nodes_cnt = node_chkp;
+	*ret = nullptr;
+	return false;
+}
+
+extern bool
 parse_module(struct lex *lex, struct ast_node **ret)
 {
 	size_t node_chkp = nodes_cnt;
 	struct lex lexer = *lex;
 	struct ast_node *module = ast_node_alloc(AST_NODE_MODULE, .lex_begin = lexer);
 
-	for (struct ast_node **head = &module->decl; parse_peek(lexer, &(struct token){}); head = &(*head)->next)
-		if (!parse_decl_func(&lexer, head))
-			goto fail;
+	struct token token = {};
+	for (struct ast_node **head = &module->decl; parse_peek(lexer, &token); head = &(*head)->next) {
+
+		struct lex l = lexer;
+
+		switch (token.type) {
+		default: goto fail;
+		case TT_KW_EXTERN:
+		case TT_KW_STATIC:
+			parse_advance(&l);
+			if (!parse_peek(l, &token))
+				goto fail;
+			break;
+		}
+
+		switch (token.type) {
+		default: goto fail;
+		case TT_IDENT:
+			parse_advance(&l);
+			if (!parse_peek(l, &token))
+				goto fail;
+			break;
+		}
+
+		switch (token.type) {
+		default: goto fail;
+		case TT_IDENT:
+			parse_advance(&l);
+			if (!parse_peek(l, &token))
+				goto fail;
+			break;
+		}
+
+		switch (token.type) {
+		case TT_LPAREN:
+			if (!parse_decl_func(&lexer, head))
+				goto fail;
+			break;
+		default:
+			if (!parse_decl_gvar(&lexer, head))
+				goto fail;
+			break;
+		}
+
+	}
 
 	*lex = lexer;
 	*ret = module;

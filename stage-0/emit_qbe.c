@@ -33,6 +33,29 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 		recurse(node->next, m, module, param_2, ok);
 		return *ok;
 	}
+	case AST_NODE_DECL_GVAR:
+	{
+		struct qbe_module *module = param_1;
+
+		struct qbe_data data = {
+			.linkage.export = node->external,
+			.ident.prefix   = node->symtab->symbol,
+			.ident.global   = node->symtab->global,
+		};
+		log_todo("handle initializer");
+		if (node->expr) {
+			lk_assert(false, "unhandled case");
+		} else {
+			qbe_da_append(&data, ((struct qbe_data_item){
+				.kind     = QBE_DATA_KIND_SIZE,
+				.raw_size = 4,
+			}));
+		}
+		qbe_da_append(&module->data, data);
+
+		recurse(node->next, m, module, param_2, ok);
+		return *ok;
+	}
 	case AST_NODE_DECL_FUNC:
 	{
 		struct qbe_module *module = param_1;

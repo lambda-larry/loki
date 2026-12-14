@@ -29,6 +29,9 @@ analyze_symbol(struct ast_node *node, bool *ok)
 			recurse(head, ok);
 		recurse(node->next, ok);
 		return *ok;
+	case AST_NODE_DECL_GVAR:
+		recurse(node->expr, ok);
+		return *ok;
 	case AST_NODE_DECL_FUNC:
 		symtab_reset();
 		symtab_enter();
@@ -249,14 +252,25 @@ analyze_typecheck(struct ast_node *node, bool *ok)
 		for (struct ast_node *head = node->decl; head; head = head->next) {
 			lk_assert(head->identifier.sv.s, "we always have an identifier for declaration");
 
-			head->symtab->type.kind        = T_FUNC;
-			head->symtab->type.param_count = 0;
-			for (struct ast_node *hd = head->decl; hd; hd = hd->next)
-				head->symtab->type.param_count++;
+			switch (head->kind) {
+			default: lk_assert(false, "unreachable code");
+			case AST_NODE_DECL_GVAR:
+				head->symtab->type.kind = T_I32;
+				break;
+			case AST_NODE_DECL_FUNC:
+				head->symtab->type.kind        = T_FUNC;
+				head->symtab->type.param_count = 0;
+				for (struct ast_node *hd = head->decl; hd; hd = hd->next)
+					head->symtab->type.param_count++;
+				break;
+			}
 		}
 		for (struct ast_node *head = node->decl; head; head = head->next)
 			recurse(head, ok);
 		recurse(node->next, ok);
+		return *ok;
+	case AST_NODE_DECL_GVAR:
+		recurse(node->expr, ok);
 		return *ok;
 	case AST_NODE_DECL_FUNC:
 		recurse(node->decl, ok);

@@ -181,6 +181,7 @@ enum qbe_data_kind
 	QBE_DATA_KIND_IDENT,
 	QBE_DATA_KIND_STR,
 	QBE_DATA_KIND_CONST,
+	QBE_DATA_KIND_SIZE,
 };
 
 struct qbe_data_item {
@@ -188,19 +189,20 @@ struct qbe_data_item {
 	enum qbe_data_kind kind;
 	union {
 		struct {
-			struct qbe_sv ident;
+			struct qbe_ident ident;
 			i32 offset;
 		};
 		struct qbe_sv string;
 		struct qbe_const constant;
+		i32 raw_size;
 	};
 };
 
 struct qbe_data {
 	struct qbe_linkage linkage;
-	struct qbe_sv name;
+
+	struct qbe_ident ident;
 	i32 alignment;
-	i32 raw_size;
 
 	qbe_da(struct qbe_data_item);
 };
@@ -231,6 +233,7 @@ struct qbe_function {
 
 struct qbe_module {
 	qbe_da(struct qbe_function) funcs;
+	qbe_da(struct qbe_data)     data;
 };
 
 enum qbe_value_kind

@@ -53,6 +53,17 @@ qbe_emit_ident(FILE *f, struct qbe_ident identifier)
 }
 
 extern void
+qbe_emit_const(FILE *f, struct qbe_const constant)
+{
+	switch (constant.kind) {
+	case QBE_CONST_KIND_IDENT:                  qbe_emit_ident(f,       constant.ident); break;
+	case QBE_CONST_KIND_NUMBER:                 fprintf(f, "%"PRId64,   constant.i64);   break;
+	case QBE_CONST_KIND_SINGLE_PRECISION_FLOAT: fprintf(f, "s_%"PRIf32, constant.f32);   break;
+	case QBE_CONST_KIND_DOUBLE_PRECISION_FLOAT: fprintf(f, "d_%"PRIf64, constant.f64);   break;
+	}
+}
+
+extern void
 qbe_emit_value(FILE *f, struct qbe_value value)
 {
 	switch (value.kind) {
@@ -411,8 +422,72 @@ qbe_emit_func(FILE *f, const struct qbe_function *func)
 }
 
 extern void
+qbe_emit_et_type(FILE *f, enum qbe_type type)
+{
+	switch (type) {
+	default: qbe_assert(false, "invalid type");
+	case QBE_ET_WORD:   fprintf(f, "w "); break;
+	case QBE_ET_LONG:   fprintf(f, "l "); break;
+	case QBE_ET_SINGLE: fprintf(f, "s "); break;
+	case QBE_ET_DOUBLE: fprintf(f, "d "); break;
+	case QBE_ET_BYTE:   fprintf(f, "b "); break;
+	case QBE_ET_HALF:   fprintf(f, "h "); break;
+	}
+}
+
+extern void
+qbe_emit_data_item(FILE *f, const struct qbe_data_item *data_item)
+{
+	switch (data_item->kind) {
+	case QBE_DATA_KIND_IDENT:
+		qbe_emit_ident(f, data_item->ident);
+		if (data_item->offset)
+			fprintf(f, " + %"PRId32, data_item->offset);
+		break;
+	case QBE_DATA_KIND_STR:
+		fprintf(f, "\"");
+		qbe_emit_sv(f, "", data_item->string);
+		fprintf(f, "\"");
+		break;
+	case QBE_DATA_KIND_CONST:
+		qbe_emit_et_type(f, data_item->type);
+		qbe_emit_const(f,   data_item->constant);
+		break;
+	case QBE_DATA_KIND_SIZE:
+		fprintf(f, "z %"PRId32, data_item->raw_size);
+		break;
+	}
+}
+
+extern void
+qbe_emit_data(FILE *f, const struct qbe_data *data)
+{
+	qbe_emit_linkage(f, data->linkage);
+	fprintf(f, "data ");
+	qbe_emit_ident(f, data->ident);
+	fprintf(f, " = ");
+	if (data->alignment)
+		fprintf(f, "align %"PRId32" ", data->alignment);
+	fprintf(f, "{ ");
+	for (size_t i = 0; i < data->count; i++) {
+		qbe_emit_data_item(f, &data->data[i]);
+		fprintf(f, ", ");
+	}
+	fprintf(f, "}\n");
+}
+
+extern void
 qbe_emit_module(FILE *f, const struct qbe_module *module)
 {
-	for (size_t i = 0; i < module->funcs.count; i++)
+	for (size_t i = 0; i < module->data.count; i++) {
+		qbe_emit_data(f, &module->data.data[i]);
+		if (i + 1 < module->data.count)
+			fprintf(f, "\n");
+	}
+
+	for (size_t i = 0; i < module->funcs.count; i++) {
 		qbe_emit_func(f, &module->funcs.data[i]);
+		if (i + 1 < module->funcs.count)
+			fprintf(f, "\n");
+	}
 }
