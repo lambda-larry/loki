@@ -430,7 +430,7 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 		*ret = dst;
 		return *ok;
 	}
-	case AST_NODE_EXPR_UN_NEG:
+	case AST_NODE_EXPR_UN_PRE_NEG:
 	{
 		lk_assert(M_EXPR_RVALUE == m, "can only have unary negative as rvalue");
 
