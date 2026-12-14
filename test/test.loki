@@ -28,7 +28,7 @@ static i32 k;
 static i32 hell(i32 i)
 {
 	i32 ii = 0;
-	loop ii <- i; ii = ii + 1 {
+	loop ii <- i; ++ii {
 		putchar(0x48);
 		putchar(0x45);
 		putchar(0x4C);

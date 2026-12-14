@@ -26,6 +26,7 @@ enum token_type : int16_t
 	TT_GT_PLUS,
 	TT_LT_MINUS,
 	TT_LT_PLUS,
+	TT_PLUSPLUS,
 	TT_EQUAL,
 	TT_PLUS,
 	TT_MINUS,

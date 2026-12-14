@@ -110,6 +110,12 @@ next_arg:
 		if (false == parse_expr_factor(&lexer, &expr_ret))
 			goto fail;
 		break;
+	case TT_PLUSPLUS:
+		parse_advance(&lexer);
+		expr_ret = ast_node_alloc(AST_NODE_EXPR_UN_PRE_INC,  .lex_begin = lexer);
+		if (false == parse_expr_factor(&lexer, &expr_ret->expr))
+			goto fail;
+		break;
 	case TT_MINUS:
 		parse_advance(&lexer);
 		expr_ret = ast_node_alloc(AST_NODE_EXPR_UN_PRE_NEG,  .lex_begin = lexer);
