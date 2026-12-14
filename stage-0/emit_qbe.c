@@ -1169,6 +1169,19 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 
 		return *ok;
 	}
+	case AST_NODE_EXPR_BIN_SEQ:
+	{
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value lhs = {}, rhs = {};
+
+		recurse(node->lhs, m, body, &lhs, ok);
+		recurse(node->rhs, m, body, &rhs, ok);
+
+		*ret = rhs;
+
+		return *ok;
+	}
 
 	case AST_NODE_LAST: lk_assert(false, "unreachable code");
 	}
