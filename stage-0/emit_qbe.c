@@ -683,6 +683,50 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 
 		return *ok;
 	}
+	case AST_NODE_EXPR_BIN_SMOD:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have signed modulus as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value lhs = {}, rhs = {};
+
+		recurse(node->lhs, m, body, &lhs, ok);
+		recurse(node->rhs, m, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_REM,
+			.dst  = *ret = dst,
+			.lhs  = lhs,
+			.rhs  = rhs,
+		};
+		qbe_da_append(&last_block(body)->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_UMOD:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have unsigned modulus as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value lhs = {}, rhs = {};
+
+		recurse(node->lhs, m, body, &lhs, ok);
+		recurse(node->rhs, m, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_UREM,
+			.dst  = *ret = dst,
+			.lhs  = lhs,
+			.rhs  = rhs,
+		};
+		qbe_da_append(&last_block(body)->inst, inst);
+
+		return *ok;
+	}
 	case AST_NODE_EXPR_BIN_BOR:
 	{
 		lk_assert(M_EXPR_RVALUE == m, "can only have bitwise or as rvalue");

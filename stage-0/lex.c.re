@@ -126,20 +126,22 @@ lex_start:
 	  "++"  { return RET(TT_PLUSPLUS);   }
 	  "--"  { return RET(TT_MINUSMINUS); }
 
-	  ","   { return RET(TT_COMMA);      }
-	  "&"   { return RET(TT_AMP);        }
-	  "|"   { return RET(TT_BAR);        }
-	  "^"   { return RET(TT_CARET);      }
-	  "="   { return RET(TT_EQUAL);      }
-	  "+"   { return RET(TT_PLUS);       }
-	  "-"   { return RET(TT_MINUS);      }
-	  "*"   { return RET(TT_ASTERISK);   }
-	  "/"   { return RET(TT_SLASH);      }
-	  "("   { return RET(TT_LPAREN);     }
-	  ")"   { return RET(TT_RPAREN);     }
-	  "{"   { return RET(TT_LBRACE);     }
-	  "}"   { return RET(TT_RBRACE);     }
-	  ";"   { return RET(TT_SEMICOLON);  }
+	  ","   { return RET(TT_COMMA);        }
+	  "&"   { return RET(TT_AMP);          }
+	  "|"   { return RET(TT_BAR);          }
+	  "^"   { return RET(TT_CARET);        }
+	  "="   { return RET(TT_EQUAL);        }
+	  "+"   { return RET(TT_PLUS);         }
+	  "-"   { return RET(TT_MINUS);        }
+	  "*"   { return RET(TT_ASTERISK);     }
+	  "/"   { return RET(TT_SLASH);        }
+	  "%+"  { return RET(TT_PERCENTPLUS);  }
+	  "%-"  { return RET(TT_PERCENTMINUS); }
+	  "("   { return RET(TT_LPAREN);       }
+	  ")"   { return RET(TT_RPAREN);       }
+	  "{"   { return RET(TT_LBRACE);       }
+	  "}"   { return RET(TT_RBRACE);       }
+	  ";"   { return RET(TT_SEMICOLON);    }
 
 	  $ { return false; }
 

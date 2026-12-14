@@ -19,6 +19,8 @@ extern i32 main(i32 argc, i64 argv)
 
 	putchar(0x41 + 10 + k);
 	putchar(0x0A);
+	print_int(1337);
+	putchar(0x0A);
 
 	return i + j + argc;
 }
@@ -35,6 +37,17 @@ static i32 hell(i32 i)
 		putchar(0x4C);
 		putchar(0x0A);
 		k--;
+	}
+
+	return 0;
+}
+
+static i32 print_int(i32 i)
+{
+	if i {
+		i32 n = i %- 10;
+		print_int(i / 10);
+		putchar(0x30 + n);
 	}
 
 	return 0;
