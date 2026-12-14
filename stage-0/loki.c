@@ -72,6 +72,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		} else {
 			node->symtab = symtab_insert(node->identifier, false, node->external);
 		}
+		recurse(node->expr, ok);
 		recurse(node->next, ok);
 		return *ok;
 	}
