@@ -481,6 +481,37 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 
 		return *ok;
 	}
+	case AST_NODE_EXPR_UN_PRE_DEC:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have prefix decrement as rvalue");
+
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value dst = {};
+		struct qbe_value lhs = {};
+
+		recurse(node->expr, M_EXPR_LVALUE, body, &dst, ok);
+		recurse(node->expr, M_EXPR_RVALUE, body, &lhs, ok);
+
+		const struct qbe_value src = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		const struct qbe_inst insts[] = {
+			{
+				.kind = QBE_INST_KIND_SUB,
+				.dst  = src,
+				.lhs  = lhs,
+				.rhs  = qbe_value_decimal(QBE_BT_WORD, 1),
+			},
+			{
+				.kind = QBE_INST_KIND_STORE,
+				.dst  = dst,
+				.src  = *ret = src,
+			},
+		};
+		for (size_t i = 0; i < LEN(insts); i++)
+			qbe_da_append(&last_block(body)->inst, insts[i]);
+
+		return *ok;
+	}
 	case AST_NODE_EXPR_BIN_ASS:
 	{
 		lk_assert(M_EXPR_RVALUE == m, "can only have assignment as rvalue");

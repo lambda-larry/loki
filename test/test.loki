@@ -17,7 +17,7 @@ extern i32 main(i32 argc, i64 argv)
 
 	hell(argc);
 
-	putchar(0x41 + k);
+	putchar(0x41 + 10 + k);
 	putchar(0x0A);
 
 	return i + j + argc;
@@ -34,7 +34,7 @@ static i32 hell(i32 i)
 		putchar(0x4C);
 		putchar(0x4C);
 		putchar(0x0A);
-		k = k + 1;
+		--k;
 	}
 
 	return 0;

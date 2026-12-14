@@ -124,6 +124,7 @@ lex_start:
 	  "<+"  { return RET(TT_LT_PLUS);        }
 
 	  "++"  { return RET(TT_PLUSPLUS);   }
+	  "--"  { return RET(TT_MINUSMINUS); }
 
 	  ","   { return RET(TT_COMMA);      }
 	  "&"   { return RET(TT_AMP);        }
