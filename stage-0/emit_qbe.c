@@ -46,6 +46,10 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 		if (node->expr) {
 			lk_assert(false, "unhandled case");
 		} else {
+			if (node->external) {
+				recurse(node->next, m, module, param_2, ok);
+				return *ok;
+			}
 			qbe_da_append(&data, ((struct qbe_data_item){
 				.kind     = QBE_DATA_KIND_SIZE,
 				.raw_size = 4,
