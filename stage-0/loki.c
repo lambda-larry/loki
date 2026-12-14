@@ -117,6 +117,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_EXPR_UN_PRE_NEG:
 	case AST_NODE_EXPR_UN_PRE_INC:
 	case AST_NODE_EXPR_UN_PRE_DEC:
+	case AST_NODE_EXPR_UN_POST_INC:
+	case AST_NODE_EXPR_UN_POST_DEC:
 		return recurse(node->expr, ok);
 
 	case AST_NODE_EXPR_BIN_ASS:
@@ -352,6 +354,8 @@ analyze_typecheck(struct ast_node *node, bool *ok)
 	case AST_NODE_EXPR_UN_PRE_NEG:
 	case AST_NODE_EXPR_UN_PRE_INC:
 	case AST_NODE_EXPR_UN_PRE_DEC:
+	case AST_NODE_EXPR_UN_POST_INC:
+	case AST_NODE_EXPR_UN_POST_DEC:
 		recurse(node->expr, ok);
 		return *ok;
 	case AST_NODE_EXPR_BIN_ASS:

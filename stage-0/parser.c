@@ -133,6 +133,25 @@ next_arg:
 
 	expr_ret->lex_end = lex_end;
 
+	while (parse_peek(lexer, &token))
+factor_postfix:
+	{
+		switch (token.type) {
+		case TT_PLUSPLUS:
+			expr_ret = ast_node_alloc(AST_NODE_EXPR_UN_POST_INC, .lex_begin = lexer, .expr = expr_ret);
+			expr_ret->lex_end = lexer;
+			parse_advance(&lexer);
+			continue;
+		case TT_MINUSMINUS:
+			expr_ret = ast_node_alloc(AST_NODE_EXPR_UN_POST_DEC, .lex_begin = lexer, .expr = expr_ret);
+			expr_ret->lex_end = lexer;
+			parse_advance(&lexer);
+			continue;
+		default:
+		}
+		break;
+	}
+
 	*lex = lexer;
 	*ret = expr_ret;
 	return true;

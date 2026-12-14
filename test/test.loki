@@ -6,8 +6,8 @@ extern i32 main(i32 argc, i64 argv)
 	i32 j = 2;
 
 	i = 2 + 1;
-	loop i <- 10; i = i + 1 {
-		loop j <- 10; j = j + 1 {
+	loop i <- 10; i++ {
+		loop j <- 10; j++ {
 			j = j + 3;
 			break;
 		}
@@ -28,13 +28,13 @@ static i32 k;
 static i32 hell(i32 i)
 {
 	i32 ii = 0;
-	loop ii <- i; ++ii {
+	loop ii <- i; ii++ {
 		putchar(0x48);
 		putchar(0x45);
 		putchar(0x4C);
 		putchar(0x4C);
 		putchar(0x0A);
-		--k;
+		k--;
 	}
 
 	return 0;
