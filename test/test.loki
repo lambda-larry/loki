@@ -19,9 +19,14 @@ extern i32 main(i32 argc, i64 argv)
 
 	putchar(0x41 + 10 + k);
 	putchar(0x0A);
-	print_int(1337);
+	i32 k = 1337;
+	print_int(k);
 	putchar(0x0A);
-	print_int(1337 << 1);
+	k <<= 1;
+	print_int(k);
+	putchar(0x0A);
+	k >>+= 1;
+	print_int(k);
 	putchar(0x0A);
 
 	return i + j + argc;
