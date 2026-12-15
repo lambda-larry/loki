@@ -175,6 +175,33 @@ qbe_emit_inst(FILE *f, const struct qbe_inst *inst)
 		qbe_emit_value(f, inst->rhs);
 		fprintf(f, "\n");
 		break;
+	case QBE_INST_KIND_SAR:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c sar ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_SHR:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c shr ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
+	case QBE_INST_KIND_SHL:
+		fprintf(f, "\t");
+		qbe_emit_value(f, inst->dst);
+		fprintf(f, " =%c shl ", (int)inst->dst.type);
+		qbe_emit_value(f, inst->lhs);
+		fprintf(f, ", ");
+		qbe_emit_value(f, inst->rhs);
+		fprintf(f, "\n");
+		break;
 	case QBE_INST_KIND_NEG:
 		fprintf(f, "\t");
 		qbe_emit_value(f, inst->dst);

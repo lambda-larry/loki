@@ -109,6 +109,12 @@ lex_start:
 
 	  [_a-zA-Z][0-9a-zA-Z_]* { return RET(TT_IDENT); }
 
+	  "<<"  { return RET(TT_LTLT);      }
+	  "<<+" { return RET(TT_LTLTPLUS);  }
+	  "<<-" { return RET(TT_LTLTMINUS); }
+	  ">>+" { return RET(TT_GTGTPLUS);  }
+	  ">>-" { return RET(TT_GTGTMINUS); }
+
 	  "&&"  { return RET(TT_AMPAMP);     }
 	  "||"  { return RET(TT_BARBAR);     }
 

@@ -1519,6 +1519,69 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 
 		return *ok;
 	}
+	case AST_NODE_EXPR_BIN_XLSHIFT:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have left shift as rvalue");
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value lhs = {}, rhs = {};
+
+		recurse(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		recurse(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_SHL,
+			.dst = *ret = dst,
+			.lhs = lhs,
+			.rhs = rhs,
+		};
+		qbe_da_append(&last_block(body)->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_SRSHIFT:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have signed right shift as rvalue");
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value lhs = {}, rhs = {};
+
+		recurse(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		recurse(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_SAR,
+			.dst = *ret = dst,
+			.lhs = lhs,
+			.rhs = rhs,
+		};
+		qbe_da_append(&last_block(body)->inst, inst);
+
+		return *ok;
+	}
+	case AST_NODE_EXPR_BIN_URSHIFT:
+	{
+		lk_assert(M_EXPR_RVALUE == m, "can only have unsigned right shift as rvalue");
+		qbe_da(struct qbe_block) *body = param_1;
+		struct qbe_value *ret = param_2;
+		struct qbe_value lhs = {}, rhs = {};
+
+		recurse(node->lhs, M_EXPR_RVALUE, body, &lhs, ok);
+		recurse(node->rhs, M_EXPR_RVALUE, body, &rhs, ok);
+
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		struct qbe_inst inst = {
+			.kind = QBE_INST_KIND_SHR,
+			.dst = *ret = dst,
+			.lhs = lhs,
+			.rhs = rhs,
+		};
+		qbe_da_append(&last_block(body)->inst, inst);
+
+		return *ok;
+	}
 	case AST_NODE_EXPR_BIN_SEQ:
 	{
 		qbe_da(struct qbe_block) *body = param_1;

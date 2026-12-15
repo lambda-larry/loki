@@ -21,6 +21,8 @@ extern i32 main(i32 argc, i64 argv)
 	putchar(0x0A);
 	print_int(1337);
 	putchar(0x0A);
+	print_int(1337 << 1);
+	putchar(0x0A);
 
 	return i + j + argc;
 }
