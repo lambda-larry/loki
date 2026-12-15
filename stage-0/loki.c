@@ -103,10 +103,10 @@ analyze_symbol(struct ast_node *node, bool *ok)
 			diag_error(node->identifier, "variable {} not declared");
 			goto fail;
 		}
-		goto ok;
+		return *ok;
 	}
 	case AST_NODE_EXPR_LIT_NUM:
-		goto ok;
+		return *ok;
 	case AST_NODE_EXPR_CALL:
 		if (!symtab_find_scope_full(node->identifier.sv, &node->symtab)) {
 			diag_error(node->identifier, "function {} not declared");
@@ -168,8 +168,6 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_LAST: lk_assert(false, "unreachable code");
 	}
 	lk_unreachable();
-ok:
-	return *ok = true;
 fail:
 	return *ok = false;
 skip:
@@ -253,8 +251,6 @@ analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok)
 	case AST_NODE_LAST: lk_assert(false, "unreachable code");
 	}
 	lk_unreachable();
-ok:
-	return *ok = true;
 fail:
 	return *ok = false;
 skip:
@@ -426,8 +422,6 @@ analyze_typecheck(struct ast_node *node, bool *ok)
 
 	}
 
-ok:
-	return *ok = true;
 fail:
 	return *ok = false;
 skip:
