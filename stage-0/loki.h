@@ -130,6 +130,8 @@ enum type_kind
 
 struct type {
 	enum type_kind kind;
+	da_type(struct type) params;
+	struct type *return_type;
 	u32 param_count;
 };
 
