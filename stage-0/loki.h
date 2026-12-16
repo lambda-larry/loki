@@ -41,6 +41,31 @@ extern bool sv_eq(struct string lhs, struct string rhs);
 
 #define set_recurse(func) [[maybe_unused]] typeof (func) *recurse = func;
 
+#define _da_realloc realloc
+extern void *realloc(void *p, size_t size);
+
+#define da_type(type, ...) struct __VA_ARGS__ {                                                     \
+	size_t count;                                                                               \
+	size_t capacity;                                                                            \
+	type *data;                                                                                 \
+}
+
+
+#define da_append(list, item) do {                                                                  \
+	if (0 == (list)->capacity) {                                                                \
+		(list)->capacity = 16;                                                              \
+		(list)->data     = _da_realloc((list)->data, sizeof (item) * (list)->capacity);     \
+	}                                                                                           \
+	if ((list)->count >= (list)->capacity) {                                                    \
+		while ((list)->count >= (list)->capacity) {                                         \
+			(list)->capacity *= 2;                                                      \
+		}                                                                                   \
+		(list)->data = _da_realloc((list)->data, sizeof (item) * (list)->capacity);         \
+	}                                                                                           \
+	(list)->data[(list)->count++] = (item);                                                     \
+} while (false)
+
+
 #include <stdio.h>
 
 
