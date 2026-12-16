@@ -268,6 +268,10 @@ extern bool parse_stmt_ret(struct lex *lex, struct ast_node **ret);
 extern bool parse_stmt(struct lex *lex, struct ast_node **ret);
 extern bool parse_expr(struct lex *lex, int precedence, struct ast_node **ret);
 
+extern bool analyze_symbol(struct ast_node *node, bool *ok);
+extern bool analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok);
+extern bool analyze_typecheck(struct ast_node *node, bool *ok);
+
 extern bool emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok);
 
 #endif
