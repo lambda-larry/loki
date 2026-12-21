@@ -122,10 +122,67 @@ extern void diag_error(struct token token, const char *fmt, ...);
 
 extern bool file_load_string(const char *filename, struct string *out);
 
-enum type_kind
+enum type_kind : u32
 {
+	T_NONE,
+	T_VOID,
+	T_I08,
+	T_I16,
 	T_I32,
+	T_I64,
+	T_U08,
+	T_U16,
+	T_U32,
+	T_U64,
+	T_B08,
+	T_B16,
+	T_B32,
+	T_B64,
+	T_F16,
+	T_F32,
+	T_F64,
 	T_FUNC,
+};
+
+enum type_mask : u32
+{
+	TM_NONE = 0u << T_NONE,
+	TM_VOID = 1u << T_VOID,
+	TM_I08  = 1u << T_I08,
+	TM_I16  = 1u << T_I16,
+	TM_I32  = 1u << T_I32,
+	TM_I64  = 1u << T_I64,
+	TM_U08  = 1u << T_U08,
+	TM_U16  = 1u << T_U16,
+	TM_U32  = 1u << T_U32,
+	TM_U64  = 1u << T_U64,
+	TM_B08  = 1u << T_B08,
+	TM_B16  = 1u << T_B16,
+	TM_B32  = 1u << T_B32,
+	TM_B64  = 1u << T_B64,
+	TM_F16  = 1u << T_F16,
+	TM_F32  = 1u << T_F32,
+	TM_F64  = 1u << T_F64,
+	TM_FUNC = 1u << T_FUNC,
+
+	TM_BOOL = 0
+		| TM_B08
+		| TM_B16
+		| TM_B32
+		| TM_B64
+		,
+
+	TM_INTEGER = 0
+		   | TM_I08
+		   | TM_I16
+		   | TM_I32
+		   | TM_I64
+		   | TM_U08
+		   | TM_U16
+		   | TM_U32
+		   | TM_U64
+		   ,
+
 };
 
 struct type {
@@ -270,7 +327,7 @@ extern bool parse_expr(struct lex *lex, int precedence, struct ast_node **ret);
 
 extern bool analyze_symbol(struct ast_node *node, bool *ok);
 extern bool analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok);
-extern bool analyze_typecheck(struct ast_node *node, bool *ok);
+extern bool analyze_typecheck(struct ast_node *node, u64 typeset, void *info, bool *ok);
 
 extern bool emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok);
 

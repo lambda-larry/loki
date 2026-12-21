@@ -1,8 +1,55 @@
 #include "loki.h"
 #include "qbe.h"
 
+#define C(x) {.s = x, .length = sizeof (x) - 1, }
+
+static bool
+type_lookup(struct token type, struct type *out)
+{
+
+	struct typeinfo {
+		struct string name;
+		struct type   type;
+	};
+
+
+	static struct typeinfo g_typeinfo_tbl[] = {
+		{ .name = C("i32"),  .type = { .kind = T_I32 }, },
+#if 0
+		{ .name = C("i08"),  .type = { .kind = T_I08 }, },
+		{ .name = C("i8"),   .type = { .kind = T_I08 }, },
+		{ .name = C("i16"),  .type = { .kind = T_I16 }, },
+#endif
+#if 0
+		{ .name = C("i64"),  .type = { .kind = T_I64 }, },
+		{ .name = C("u08"),  .type = { .kind = T_I08 }, },
+		{ .name = C("u8"),   .type = { .kind = T_I08 }, },
+		{ .name = C("u16"),  .type = { .kind = T_I16 }, },
+		{ .name = C("u32"),  .type = { .kind = T_I32 }, },
+		{ .name = C("u64"),  .type = { .kind = T_I64 }, },
+		{ .name = C("bool"), .type = { .kind = T_I08 }, },
+		{ .name = C("b08"),  .type = { .kind = T_I08 }, },
+		{ .name = C("b8"),   .type = { .kind = T_I08 }, },
+		{ .name = C("b16"),  .type = { .kind = T_I16 }, },
+		{ .name = C("b32"),  .type = { .kind = T_I32 }, },
+		{ .name = C("b64"),  .type = { .kind = T_I64 }, },
+#endif
+	};
+
+	for (size_t i = 0; i < LEN(g_typeinfo_tbl); i++) {
+		if (sv_eq(g_typeinfo_tbl[i].name, type.sv)) {
+			*out = g_typeinfo_tbl[i].type;
+			return true;
+		}
+	}
+
+	diag_error(type, "type {} not valid");
+
+	return false;
+}
+
 extern bool
-analyze_typecheck(struct ast_node *node, bool *ok)
+analyze_typecheck(struct ast_node *node, u64 set, void *info, bool *ok)
 {
 	if (false == *ok)
 		goto fail;
@@ -20,7 +67,8 @@ analyze_typecheck(struct ast_node *node, bool *ok)
 			switch (head->kind) {
 			default: lk_assert(false, "unreachable code");
 			case AST_NODE_DECL_GVAR:
-				head->symtab->type.kind = T_I32;
+				if (!(*ok = type_lookup(head->type_identifier, &head->symtab->type)))
+					return *ok;
 				break;
 			case AST_NODE_DECL_FUNC:
 				head->symtab->type.kind        = T_FUNC;
@@ -31,55 +79,55 @@ analyze_typecheck(struct ast_node *node, bool *ok)
 			}
 		}
 		for (struct ast_node *head = node->decl; head; head = head->next)
-			recurse(head, ok);
-		recurse(node->next, ok);
+			recurse(head, set, info, ok);
+		recurse(node->next, set, info, ok);
 		return *ok;
 	case AST_NODE_DECL_GVAR:
-		recurse(node->expr, ok);
+		recurse(node->expr, set, info, ok);
 		return *ok;
 	case AST_NODE_DECL_FUNC:
-		recurse(node->decl, ok);
-		recurse(node->stmt, ok);
-		recurse(node->next, ok);
+		recurse(node->decl, set, info, ok);
+		recurse(node->stmt, set, info, ok);
+		recurse(node->next, set, info, ok);
 		return *ok;
 	case AST_NODE_DECL_FUNC_PARAM:
-		node->symtab->type.kind = T_I32;
-		recurse(node->next, ok);
+		*ok = type_lookup(node->type_identifier, &node->symtab->type);
+		recurse(node->next, set, info, ok);
 		return *ok;
 	case AST_NODE_STMT_LIST:
-		recurse(node->stmt, ok);
-		recurse(node->next, ok);
+		recurse(node->stmt, set, info, ok);
+		recurse(node->next, set, info, ok);
 		return *ok;
 	case AST_NODE_STMT_RET:
-		recurse(node->expr, ok);
-		recurse(node->next, ok);
+		recurse(node->expr, set, info, ok);
+		recurse(node->next, set, info, ok);
 		return *ok;
 	case AST_NODE_STMT_BREAK:
-		recurse(node->next, ok);
+		recurse(node->next, set, info, ok);
 		return *ok;
 	case AST_NODE_STMT_CONTINUE:
-		recurse(node->next, ok);
+		recurse(node->next, set, info, ok);
 		return *ok;
 	case AST_NODE_STMT_DECL_VAR:
-		node->symtab->type.kind = T_I32;
-		recurse(node->next, ok);
+		*ok = type_lookup(node->type_identifier, &node->symtab->type);
+		recurse(node->next, set, info, ok);
 		return *ok;
 	case AST_NODE_STMT_EXPR:
-		recurse(node->expr, ok);
-		recurse(node->next, ok);
+		recurse(node->expr, set, info, ok);
+		recurse(node->next, set, info, ok);
 		return *ok;
 	case AST_NODE_STMT_IF:
-		recurse(node->expr_cond, ok);
-		recurse(node->t_stmt, ok);
-		recurse(node->f_stmt, ok);
-		recurse(node->next, ok);
+		recurse(node->expr_cond, set, info, ok);
+		recurse(node->t_stmt, set, info, ok);
+		recurse(node->f_stmt, set, info, ok);
+		recurse(node->next, set, info, ok);
 		return *ok;
 	case AST_NODE_STMT_LOOP:
-		recurse(node->expr_cond, ok);
-		recurse(node->expr_updt, ok);
-		recurse(node->t_stmt, ok);
-		recurse(node->f_stmt, ok);
-		recurse(node->next, ok);
+		recurse(node->expr_cond, set, info, ok);
+		recurse(node->expr_updt, set, info, ok);
+		recurse(node->t_stmt, set, info, ok);
+		recurse(node->f_stmt, set, info, ok);
+		recurse(node->next, set, info, ok);
 		return *ok;
 	case AST_NODE_EXPR_VAR:
 		if (T_FUNC == node->symtab->type.kind) {
@@ -109,7 +157,7 @@ analyze_typecheck(struct ast_node *node, bool *ok)
 			goto fail;
 		}
 		for (struct ast_node *head = node->expr; head; head = head->next)
-			recurse(head, ok);
+			recurse(head, set, info, ok);
 		return *ok;
 	}
 	case AST_NODE_EXPR_UN_PRE_NEG:
@@ -117,7 +165,7 @@ analyze_typecheck(struct ast_node *node, bool *ok)
 	case AST_NODE_EXPR_UN_PRE_DEC:
 	case AST_NODE_EXPR_UN_POST_INC:
 	case AST_NODE_EXPR_UN_POST_DEC:
-		recurse(node->expr, ok);
+		recurse(node->expr, set, info, ok);
 		return *ok;
 	case AST_NODE_EXPR_BIN_ASS:
 	case AST_NODE_EXPR_BIN_COMP_ADD:
@@ -159,8 +207,8 @@ analyze_typecheck(struct ast_node *node, bool *ok)
 	case AST_NODE_EXPR_BIN_SRSHIFT:
 	case AST_NODE_EXPR_BIN_URSHIFT:
 	case AST_NODE_EXPR_BIN_SEQ:
-		recurse(node->lhs, ok);
-		recurse(node->rhs, ok);
+		recurse(node->lhs, set, info, ok);
+		recurse(node->rhs, set, info, ok);
 		return *ok;
 	case AST_NODE_LAST: lk_assert(false, "unreachable code");
 
