@@ -712,7 +712,7 @@ next_arg:
 		if (!parse_peek(lexer, &token))
 			goto fail;
 
-		decl_param = ast_node_alloc(AST_NODE_DECL_FUNC, .lex_begin = lexer);
+		decl_param = ast_node_alloc(AST_NODE_DECL_FUNC_PARAM, .lex_begin = lexer);
 		if (TT_IDENT != token.type)
 			goto fail;
 
