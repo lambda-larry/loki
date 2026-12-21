@@ -1,6 +1,54 @@
 #include "loki.h"
 #include "lex.h"
 
+static const int op_prec[TT_LAST] = {
+	[TT_COMMA]             = 01,
+	[TT_EQUAL]             = 05,
+	[TT_PLUSEQUAL]         = 05,
+	[TT_LTLTEQUAL]         = 05,
+	[TT_LTLTPLUSEQUAL]     = 05,
+	[TT_LTLTMINUSEQUAL]    = 05,
+	[TT_GTGTPLUSEQUAL]     = 05,
+	[TT_GTGTMINUSEQUAL]    = 05,
+	[TT_MINUSEQUAL]        = 05,
+	[TT_ASTERISKEQUAL]     = 05,
+	[TT_SLASHPLUSEQUAL]    = 05,
+	[TT_SLASHMINUSEQUAL]   = 05,
+	[TT_PERCENTPLUSEQUAL]  = 05,
+	[TT_PERCENTMINUSEQUAL] = 05,
+	[TT_AMPEQUAL]          = 05,
+	[TT_BAREQUAL]          = 05,
+	[TT_CARETEQUAL]        = 05,
+	[TT_BARBAR]            = 10,
+	[TT_AMPAMP]            = 20,
+	[TT_BAR]               = 30,
+	[TT_CARET]             = 40,
+	[TT_AMP]               = 50,
+	[TT_EQUALEQUAL]        = 60,
+	[TT_BANGEQUAL]         = 60,
+	[TT_LT_EQUAL_MINUS]    = 65,
+	[TT_LT_EQUAL_PLUS]     = 65,
+	[TT_GT_EQUAL_MINUS]    = 65,
+	[TT_GT_EQUAL_PLUS]     = 65,
+	[TT_GT_MINUS]          = 65,
+	[TT_GT_PLUS]           = 65,
+	[TT_LT_MINUS]          = 65,
+	[TT_LT_PLUS]           = 65,
+	[TT_LTLT]              = 70,
+	[TT_LTLTPLUS]          = 70,
+	[TT_LTLTMINUS]         = 70,
+	[TT_GTGTPLUS]          = 70,
+	[TT_GTGTMINUS]         = 70,
+	[TT_PLUS]              = 75,
+	[TT_MINUS]             = 75,
+	[TT_ASTERISK]          = 80,
+	[TT_SLASHPLUS]         = 80,
+	[TT_SLASHMINUS]        = 80,
+	[TT_PERCENTPLUS]       = 80,
+	[TT_PERCENTMINUS]      = 80,
+};
+
+
 static bool
 parse_peek(struct lex lexer, struct token *token)
 {
@@ -82,7 +130,7 @@ parse_expr_factor(struct lex *lex, struct ast_node **ret)
 				break;
 			default:
 next_arg:
-				if (!parse_expr(&lexer, 0, head))
+				if (!parse_expr(&lexer, op_prec[TT_COMMA] + 1, head))
 					goto fail;
 
 				if (!parse_peek(lexer, &token))
@@ -250,53 +298,6 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 		[TT_SLASHMINUS]     = true,
 		[TT_PERCENTPLUS]    = true,
 		[TT_PERCENTMINUS]   = true,
-	};
-
-	static const int op_prec[TT_LAST] = {
-		[TT_COMMA]             = 01,
-		[TT_EQUAL]             = 05,
-		[TT_PLUSEQUAL]         = 05,
-		[TT_LTLTEQUAL]         = 05,
-		[TT_LTLTPLUSEQUAL]     = 05,
-		[TT_LTLTMINUSEQUAL]    = 05,
-		[TT_GTGTPLUSEQUAL]     = 05,
-		[TT_GTGTMINUSEQUAL]    = 05,
-		[TT_MINUSEQUAL]        = 05,
-		[TT_ASTERISKEQUAL]     = 05,
-		[TT_SLASHPLUSEQUAL]    = 05,
-		[TT_SLASHMINUSEQUAL]   = 05,
-		[TT_PERCENTPLUSEQUAL]  = 05,
-		[TT_PERCENTMINUSEQUAL] = 05,
-		[TT_AMPEQUAL]          = 05,
-		[TT_BAREQUAL]          = 05,
-		[TT_CARETEQUAL]        = 05,
-		[TT_BARBAR]            = 10,
-		[TT_AMPAMP]            = 20,
-		[TT_BAR]               = 30,
-		[TT_CARET]             = 40,
-		[TT_AMP]               = 50,
-		[TT_EQUALEQUAL]        = 60,
-		[TT_BANGEQUAL]         = 60,
-		[TT_LT_EQUAL_MINUS]    = 65,
-		[TT_LT_EQUAL_PLUS]     = 65,
-		[TT_GT_EQUAL_MINUS]    = 65,
-		[TT_GT_EQUAL_PLUS]     = 65,
-		[TT_GT_MINUS]          = 65,
-		[TT_GT_PLUS]           = 65,
-		[TT_LT_MINUS]          = 65,
-		[TT_LT_PLUS]           = 65,
-		[TT_LTLT]              = 70,
-		[TT_LTLTPLUS]          = 70,
-		[TT_LTLTMINUS]         = 70,
-		[TT_GTGTPLUS]          = 70,
-		[TT_GTGTMINUS]         = 70,
-		[TT_PLUS]              = 75,
-		[TT_MINUS]             = 75,
-		[TT_ASTERISK]          = 80,
-		[TT_SLASHPLUS]         = 80,
-		[TT_SLASHMINUS]        = 80,
-		[TT_PERCENTPLUS]       = 80,
-		[TT_PERCENTMINUS]      = 80,
 	};
 
 	struct token token = {};
