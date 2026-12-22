@@ -115,6 +115,18 @@ extern void log_warn(const  char *restrict fmt, ...);
 extern void log_error(const char *restrict fmt, ...);
 extern void log_fatal(const char *restrict fmt, ...);
 
+#define log_todo_once(...) do {                                                                      \
+	/* We introduce a new scope as __VA_ARGS__ might contain printed */                          \
+	{                                                                                            \
+		static bool printed = false;                                                         \
+		if (printed)                                                                         \
+			break;                                                                       \
+												     \
+		printed = true;                                                                      \
+	}                                                                                            \
+	log_todo(__VA_ARGS__);                                                                       \
+} while (false)
+
 extern void diag_note(struct token token, const char *fmt, ...);
 extern void diag_info(struct token token, const char *fmt, ...);
 extern void diag_warn(struct token token, const char *fmt, ...);
