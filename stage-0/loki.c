@@ -60,7 +60,7 @@ main(int argc, const char *argv[argc])
 		return 3;
 	// }}}
 	// {{{ type check
-	if (!analyze_typecheck(ast_module, 0, nullptr, &(bool){true}))
+	if (!analyze_typecheck(ast_module, 0, 0, nullptr, &(bool){true}))
 		return 5;
 	// }}}
 

@@ -201,7 +201,6 @@ struct type {
 	enum type_kind kind;
 	da_type(struct type) params;
 	struct type *return_type;
-	u32 param_count;
 };
 
 struct symtab {
@@ -209,8 +208,8 @@ struct symtab {
 	i32 id;
 	bool global;
 	bool external;
-	struct type   type;
 	struct token  token;
+	struct type   *type;
 	struct symtab *parent;
 	struct symtab *prev;
 };
@@ -222,7 +221,7 @@ extern void symtab_reset(void);
 extern void symtab_enter(void);
 extern void symtab_close(void);
 
-extern struct symtab *symtab_insert(struct token token, bool global, bool external);
+extern struct symtab *symtab_insert(struct token token, bool global, bool external, struct type *type);
 
 extern bool symtab_find_scope_local(struct string symbol, struct symtab **ret);
 extern bool symtab_find_scope_full(struct string symbol, struct symtab **ret);
@@ -300,6 +299,8 @@ struct ast_node {
 	struct lex lex_begin;
 	struct lex lex_end;
 
+	struct type type;
+
 	struct symtab *symtab;
 
 	// declaration
@@ -339,7 +340,7 @@ extern bool parse_expr(struct lex *lex, int precedence, struct ast_node **ret);
 
 extern bool analyze_symbol(struct ast_node *node, bool *ok);
 extern bool analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok);
-extern bool analyze_typecheck(struct ast_node *node, u64 typeset, void *info, bool *ok);
+extern bool analyze_typecheck(struct ast_node *node, u32 mode, u64 typeset, void *info, bool *ok);
 
 extern bool emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok);
 

@@ -56,7 +56,7 @@ symtab_reset(void)
 }
 
 extern struct symtab *
-symtab_insert(struct token token, bool global, bool external)
+symtab_insert(struct token token, bool global, bool external, struct type *type)
 {
 	struct symtab *symtab = symtab_alloc();
 	symtab->parent   = g_symtab_current->parent;
@@ -66,6 +66,7 @@ symtab_insert(struct token token, bool global, bool external)
 	symtab->id       = global ? 0 : ++g_id;
 	symtab->global   = global;
 	symtab->external = external;
+	symtab->type     = type;
 	return g_symtab_current = symtab;
 }
 
