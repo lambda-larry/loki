@@ -78,17 +78,17 @@ parse_expect(struct lex *lexer, struct token *token, enum token_type type, const
 	return true;
 }
 
-static size_t nodes_cnt = 0;
-static struct ast_node nodes[512];
+static size_t g_nodes_cnt = 0;
+static struct ast_node g_nodes[512];
 
-#define ast_node_alloc(type, ...) ((nodes[nodes_cnt] = (struct ast_node){ .kind = type, __VA_ARGS__ }), &nodes[nodes_cnt++])
+#define ast_node_alloc(type, ...) ((g_nodes[g_nodes_cnt] = (struct ast_node){ .kind = type, __VA_ARGS__ }), &g_nodes[g_nodes_cnt++])
 
 extern bool parse_expr(struct lex *lex, int precedence, struct ast_node **ret);
 
 extern bool
 parse_expr_factor(struct lex *lex, struct ast_node **ret)
 {
-	size_t node_chkp = nodes_cnt;
+	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
 
 	struct lex lex_end = lexer;
@@ -205,7 +205,7 @@ factor_postfix:
 	return true;
 
 fail:
-	nodes_cnt = node_chkp;
+	g_nodes_cnt = node_chkp;
 	*ret = nullptr;
 	return false;
 }
@@ -213,7 +213,7 @@ fail:
 extern bool
 parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 {
-	size_t node_chkp = nodes_cnt;
+	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
 
 	struct lex lex_end = lexer;
@@ -363,7 +363,7 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 	return true;
 
 fail:
-	nodes_cnt = node_chkp;
+	g_nodes_cnt = node_chkp;
 	*ret = nullptr;
 	return false;
 }
@@ -371,7 +371,7 @@ fail:
 extern bool
 parse_stmt_ret(struct lex *lex, struct ast_node **ret)
 {
-	size_t node_chkp = nodes_cnt;
+	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
 	struct ast_node *stmt_ret = ast_node_alloc(AST_NODE_STMT_RET, .lex_begin = lexer);
 
@@ -390,7 +390,7 @@ parse_stmt_ret(struct lex *lex, struct ast_node **ret)
 	return true;
 
 fail:
-	nodes_cnt = node_chkp;
+	g_nodes_cnt = node_chkp;
 	*ret = nullptr;
 	return false;
 }
@@ -398,7 +398,7 @@ fail:
 extern bool
 parse_stmt_if(struct lex *lex, struct ast_node **ret)
 {
-	size_t node_chkp = nodes_cnt;
+	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
 	struct ast_node *if_ret = ast_node_alloc(AST_NODE_STMT_IF, .lex_begin = lexer);
 
@@ -444,7 +444,7 @@ parse_stmt_if(struct lex *lex, struct ast_node **ret)
 	return true;
 
 fail:
-	nodes_cnt = node_chkp;
+	g_nodes_cnt = node_chkp;
 	*ret = nullptr;
 	return false;
 }
@@ -452,7 +452,7 @@ fail:
 extern bool
 parse_stmt_loop(struct lex *lex, struct ast_node **ret)
 {
-	size_t node_chkp = nodes_cnt;
+	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
 	struct ast_node *loop_ret = ast_node_alloc(AST_NODE_STMT_LOOP, .lex_begin = lexer);
 
@@ -511,7 +511,7 @@ parse_stmt_loop(struct lex *lex, struct ast_node **ret)
 	return true;
 
 fail:
-	nodes_cnt = node_chkp;
+	g_nodes_cnt = node_chkp;
 	*ret = nullptr;
 	return false;
 }
@@ -519,7 +519,7 @@ fail:
 extern bool
 parse_stmt_list(struct lex *lex, struct ast_node **ret)
 {
-	size_t node_chkp = nodes_cnt;
+	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
 
 	struct ast_node *stmt_list = ast_node_alloc(AST_NODE_STMT_LIST, .lex_begin = lexer);
@@ -542,7 +542,7 @@ parse_stmt_list(struct lex *lex, struct ast_node **ret)
 	return true;
 
 fail:
-	nodes_cnt = node_chkp;
+	g_nodes_cnt = node_chkp;
 	*ret = nullptr;
 	return false;
 }
@@ -550,7 +550,7 @@ fail:
 extern bool
 parse_stmt_break(struct lex *lex, struct ast_node **ret)
 {
-	size_t node_chkp = nodes_cnt;
+	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
 	struct ast_node *break_ret = ast_node_alloc(AST_NODE_STMT_BREAK, .lex_begin = lexer);
 
@@ -566,7 +566,7 @@ parse_stmt_break(struct lex *lex, struct ast_node **ret)
 	return true;
 
 fail:
-	nodes_cnt = node_chkp;
+	g_nodes_cnt = node_chkp;
 	*ret = nullptr;
 	return false;
 }
@@ -574,7 +574,7 @@ fail:
 extern bool
 parse_stmt_continue(struct lex *lex, struct ast_node **ret)
 {
-	size_t node_chkp = nodes_cnt;
+	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
 	struct ast_node *continue_ret = ast_node_alloc(AST_NODE_STMT_CONTINUE, .lex_begin = lexer);
 
@@ -590,7 +590,7 @@ parse_stmt_continue(struct lex *lex, struct ast_node **ret)
 	return true;
 
 fail:
-	nodes_cnt = node_chkp;
+	g_nodes_cnt = node_chkp;
 	*ret = nullptr;
 	return false;
 }
@@ -598,7 +598,7 @@ fail:
 extern bool
 parse_stmt(struct lex *lex, struct ast_node **ret)
 {
-	size_t node_chkp = nodes_cnt;
+	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
 
 	struct token token = {};
@@ -642,7 +642,7 @@ parse_stmt(struct lex *lex, struct ast_node **ret)
 	default:
 		if (0) {
 try_expr:
-			nodes_cnt = node_chkp;
+			g_nodes_cnt = node_chkp;
 			lexer     = *lex;
 		}
 		stmt = ast_node_alloc(AST_NODE_STMT_EXPR, .lex_begin = lexer);
@@ -666,7 +666,7 @@ success:
 	return true;
 
 fail:
-	nodes_cnt = node_chkp;
+	g_nodes_cnt = node_chkp;
 	*ret = nullptr;
 	return false;
 }
@@ -674,7 +674,7 @@ fail:
 extern bool
 parse_decl_func(struct lex *lex, struct ast_node **ret)
 {
-	size_t node_chkp = nodes_cnt;
+	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
 	struct ast_node *decl_func = ast_node_alloc(AST_NODE_DECL_FUNC, .lex_begin = lexer);
 
@@ -769,7 +769,7 @@ next_arg:
 	return true;
 
 fail:
-	nodes_cnt = node_chkp;
+	g_nodes_cnt = node_chkp;
 	*ret = nullptr;
 	return false;
 }
@@ -777,7 +777,7 @@ fail:
 extern bool
 parse_decl_gvar(struct lex *lex, struct ast_node **ret)
 {
-	size_t node_chkp = nodes_cnt;
+	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
 	struct ast_node *decl_gvar = ast_node_alloc(AST_NODE_DECL_GVAR, .lex_begin = lexer);
 
@@ -830,7 +830,7 @@ parse_decl_gvar(struct lex *lex, struct ast_node **ret)
 	return true;
 
 fail:
-	nodes_cnt = node_chkp;
+	g_nodes_cnt = node_chkp;
 	*ret = nullptr;
 	return false;
 }
@@ -838,7 +838,7 @@ fail:
 extern bool
 parse_module(struct lex *lex, struct ast_node **ret)
 {
-	size_t node_chkp = nodes_cnt;
+	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
 	struct ast_node *module = ast_node_alloc(AST_NODE_MODULE, .lex_begin = lexer);
 
@@ -886,14 +886,16 @@ parse_module(struct lex *lex, struct ast_node **ret)
 			break;
 		}
 
+		module->lex_end = (*head)->lex_end;
 	}
+
 
 	*lex = lexer;
 	*ret = module;
 	return true;
 
 fail:
-	nodes_cnt = node_chkp;
+	g_nodes_cnt = node_chkp;
 	*ret = nullptr;
 	return false;
 }
