@@ -91,8 +91,6 @@ parse_expr_factor(struct lex *lex, struct ast_node **ret)
 	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
 
-	struct lex lex_end = lexer;
-
 	struct ast_node *expr_ret = {};
 
 	struct token token = {};
@@ -108,12 +106,13 @@ parse_expr_factor(struct lex *lex, struct ast_node **ret)
 			goto fail;
 		break;
 	case TT_LIT_NUM:
-		parse_advance(&lexer);
 		expr_ret = ast_node_alloc(AST_NODE_EXPR_LIT_NUM, .lex_begin = lexer, .literal = token);
+		expr_ret->lex_end = lexer;
+		parse_advance(&lexer);
 		break;
 	case TT_IDENT:
-		parse_advance(&lexer);
 		expr_ret = ast_node_alloc(AST_NODE_EXPR_VAR, .lex_begin = lexer, .identifier = token);
+		parse_advance(&lexer);
 		if (!parse_peek(lexer, &token))
 			break;
 
@@ -126,6 +125,7 @@ parse_expr_factor(struct lex *lex, struct ast_node **ret)
 
 			switch (token.type) {
 			case TT_RPAREN:
+				expr_ret->lex_end = lexer;
 				parse_advance(&lexer);
 				break;
 			default:
@@ -144,6 +144,7 @@ next_arg:
 					head = &(*head)->next;
 					goto next_arg;
 				case TT_RPAREN:
+					expr_ret->lex_end = lexer;
 					parse_advance(&lexer);
 					break;
 				}
@@ -179,7 +180,7 @@ next_arg:
 	default: goto fail;
 	}
 
-	expr_ret->lex_end = lex_end;
+	expr_ret->lex_end = lexer;
 
 	while (parse_peek(lexer, &token))
 factor_postfix:
@@ -215,8 +216,6 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 {
 	size_t node_chkp = g_nodes_cnt;
 	struct lex lexer = *lex;
-
-	struct lex lex_end = lexer;
 
 	struct ast_node *lhs_expr = {};
 	if (false == parse_expr_factor(&lexer, &lhs_expr))
@@ -355,8 +354,6 @@ parse_expr(struct lex *lex, int precedence, struct ast_node **ret)
 		if (!parse_expr(&lexer, op_prec[token.type] + is_left_assoc[token.type], &lhs_expr->rhs))
 			break;
 	}
-
-	lhs_expr->lex_end = lex_end;
 
 	*lex = lexer;
 	*ret = lhs_expr;
