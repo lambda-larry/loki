@@ -53,12 +53,11 @@ class lexer(gdb.ValuePrinter):
         self.__val = val
 
     def children(self):
-        buf = str(self.__val['buf'])
-        if buf.endswith('...'):
-            buf = buf[:-3]
-        buf = eval(buf)
         cur = int(self.__val['cursor']['pos'])
-        tok = buf[cur:].split()
+        buf = self.__val['buf']
+        ptr = buf['s'] + cur
+        buf = ptr.string(length=int(buf['length'])-cur)
+        tok = buf.split()
         if 0 != len(tok):
             yield (var_style('tok'), f'"{tok[0]}"')
         else:
