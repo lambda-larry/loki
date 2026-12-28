@@ -315,7 +315,7 @@ analyze_typecheck(struct ast_node *node, u32 mode, enum type_mask expected_types
 		lk_assert(node->lhs, "should always have lhs expression");
 		lk_assert(node->rhs, "should always have rhs expression");
 		recurse(node->lhs, mode, expected_typeset, info, ok);
-		recurse(node->rhs, mode, expected_typeset, info, ok);
+		recurse(node->rhs, mode, 1u << ast_typeof(node->lhs)->kind, info, ok);
 		node->type = *ast_typeof(node->rhs);
 		return *ok;
 	case AST_NODE_EXPR_BIN_COMP_ADD:     [[fallthrough]];
