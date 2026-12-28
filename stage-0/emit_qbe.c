@@ -409,21 +409,22 @@ emit_qbe(struct ast_node *node, i32 mode, void *param_1, void *param_2, bool *ok
 
 		qbe_da(struct qbe_block) *body = param_1;
 		struct qbe_value *ret = param_2;
-		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
 
 
 		struct qbe_inst inst = {
 			.kind = QBE_INST_KIND_CALL,
-			.dst  = dst,
 			.call = {
 				.name.ident.prefix = node->identifier.sv,
 				.name.ident.global = true,
 			},
 		};
 		for (struct ast_node *head = node->expr; head; head = head->next) {
+			struct qbe_value dst = {};
 			recurse(head, m, body, &dst, ok);
 			qbe_da_append(&inst.call.param, dst);
 		}
+		struct qbe_value dst = qbe_value_ident_id(QBE_BT_WORD, ++g_dst_id);
+		inst.dst = dst;
 
 		qbe_da_append(&last_block(body)->inst, inst);
 
