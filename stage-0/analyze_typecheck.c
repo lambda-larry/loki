@@ -88,16 +88,20 @@ analyze_typecheck(struct ast_node *node, u32 mode, enum type_mask expected_types
 		recurse(node->next, mode, expected_typeset, info, ok);
 		return *ok;
 	case AST_NODE_DECL_GVAR:
+	{
+		struct type *type = ast_typeof(node);
 		switch (m) {
 		case M_NONE: lk_assert(false, "cannot happen");
 		case M_TOP_LEVEL:
-			*ok = type_lookup(node->type_identifier, &node->type);
+			*ok = type_lookup(node->type_identifier, type);
+			node->type = *type;
 			break;
 		case M_STMT:
-			recurse(node->expr, mode, expected_typeset, info, ok);
+			recurse(node->expr, mode, 1u << type->kind, info, ok);
 			break;
 		}
 		return *ok;
+	}
 	case AST_NODE_DECL_FUNC:
 		switch (m) {
 		case M_NONE: lk_assert(false, "cannot happen");
