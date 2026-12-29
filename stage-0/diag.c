@@ -42,7 +42,8 @@ typedef uint64_t u64;
 #define VT_BLINK     CSI "5m"
 #define VT_STRIKE    CSI "9m"
 
-enum diagnostic_level {
+enum diagnostic_level
+{
 	NOTE,
 	INFO,
 	WARN,
@@ -51,9 +52,10 @@ enum diagnostic_level {
 	HINT,
 };
 
-extern void print_token_line(enum diagnostic_level level, FILE *f, struct token token);
+static void print_token_line(enum diagnostic_level level, FILE *f, struct token token);
 
-static void _diag(enum diagnostic_level level, struct token token, const char *fmt, va_list args)
+static void
+_diag(enum diagnostic_level level, struct token token, const char *fmt, va_list args)
 {
 	char buffer[2048];
 	char out[4096];
@@ -98,7 +100,8 @@ static void _diag(enum diagnostic_level level, struct token token, const char *f
 	print_token_line(level, stderr, token);
 }
 
-extern void diag_token_error(struct token token, const char *fmt, ...)
+extern void
+diag_token_error(struct token token, const char *fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);
@@ -106,7 +109,8 @@ extern void diag_token_error(struct token token, const char *fmt, ...)
 	va_end(args);
 }
 
-extern void diag_token_warn(struct token token, const char *fmt, ...)
+extern void
+diag_token_warn(struct token token, const char *fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);
@@ -114,7 +118,8 @@ extern void diag_token_warn(struct token token, const char *fmt, ...)
 	va_end(args);
 }
 
-extern void diag_token_info(struct token token, const char *fmt, ...)
+extern void
+diag_token_info(struct token token, const char *fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);
@@ -122,7 +127,8 @@ extern void diag_token_info(struct token token, const char *fmt, ...)
 	va_end(args);
 }
 
-extern void diag_token_note(struct token token, const char *fmt, ...)
+extern void
+diag_token_note(struct token token, const char *fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);
@@ -130,7 +136,8 @@ extern void diag_token_note(struct token token, const char *fmt, ...)
 	va_end(args);
 }
 
-extern void print_token_line(enum diagnostic_level level, FILE *f, struct token token)
+static void
+print_token_line(enum diagnostic_level level, FILE *f, struct token token)
 {
 	const char *line = &token.sv.s[token.line_offset];
 	int line_len = 0;
