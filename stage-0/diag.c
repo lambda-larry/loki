@@ -98,7 +98,7 @@ static void _diag(enum diagnostic_level level, struct token token, const char *f
 	print_token_line(level, stderr, token);
 }
 
-extern void diag_error(struct token token, const char *fmt, ...)
+extern void diag_token_error(struct token token, const char *fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);
@@ -106,7 +106,7 @@ extern void diag_error(struct token token, const char *fmt, ...)
 	va_end(args);
 }
 
-extern void diag_warn(struct token token, const char *fmt, ...)
+extern void diag_token_warn(struct token token, const char *fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);
@@ -114,7 +114,7 @@ extern void diag_warn(struct token token, const char *fmt, ...)
 	va_end(args);
 }
 
-extern void diag_info(struct token token, const char *fmt, ...)
+extern void diag_token_info(struct token token, const char *fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);
@@ -122,7 +122,7 @@ extern void diag_info(struct token token, const char *fmt, ...)
 	va_end(args);
 }
 
-extern void diag_note(struct token token, const char *fmt, ...)
+extern void diag_token_note(struct token token, const char *fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);

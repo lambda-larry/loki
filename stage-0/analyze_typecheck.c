@@ -52,7 +52,7 @@ type_lookup(struct token type, struct type *out)
 		}
 	}
 
-	diag_error(type, "type {} not valid");
+	diag_token_error(type, "type {} not valid");
 
 	return false;
 }
@@ -227,7 +227,7 @@ analyze_typecheck(struct ast_node *node, u32 mode, enum type_mask expected_types
 			case T_F64:     actually = "f64";      break;
 			case T_FUNC:    actually = "function"; break;
 			}
-			diag_error(node->identifier, "variable {} has mismatched type, expected %s, got %s", expected, actually);
+			diag_token_error(node->identifier, "variable {} has mismatched type, expected %s, got %s", expected, actually);
 			goto fail;
 		}
 		node->type = *type;
@@ -269,20 +269,20 @@ analyze_typecheck(struct ast_node *node, u32 mode, enum type_mask expected_types
 		const struct type *type = ast_typeof(node);
 		if (T_FUNC != type->kind) {
 			log_todo_once("update type error message");
-			diag_error(node->symtab->token, "identifier {} expected to be a function, got int");
+			diag_token_error(node->symtab->token, "identifier {} expected to be a function, got int");
 			goto fail;
 		}
 		size_t i = 0;
 		for (struct ast_node *head = node->expr; head; head = head->next)
 			i++;
 		if (i != type->params.count) {
-			diag_error(
+			diag_token_error(
 				node->identifier,
 				"mismatch parameter count, expected %u, got %u",
 				type->params.count,
 				i
 			);
-			diag_note(node->symtab->token, "declared here");
+			diag_token_note(node->symtab->token, "declared here");
 			goto fail;
 		}
 		i = 0;
@@ -290,7 +290,7 @@ analyze_typecheck(struct ast_node *node, u32 mode, enum type_mask expected_types
 			if (!recurse(head, mode, 1u << type->params.data[i].kind, info, ok))
 				goto fail;
 			if (ast_typeof(head)->kind != ast_typeof(node)->params.data[i].kind) {
-				diag_error(
+				diag_token_error(
 					node->identifier,
 					"mismatch parameter type at argument position %zu",
 					i + 1

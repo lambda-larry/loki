@@ -127,10 +127,10 @@ extern void log_fatal(const char *restrict fmt, ...);
 	log_todo(__VA_ARGS__);                                                                       \
 } while (false)
 
-extern void diag_note(struct token token, const char *fmt, ...);
-extern void diag_info(struct token token, const char *fmt, ...);
-extern void diag_warn(struct token token, const char *fmt, ...);
-extern void diag_error(struct token token, const char *fmt, ...);
+extern void diag_token_note(struct token token, const char *fmt, ...);
+extern void diag_token_info(struct token token, const char *fmt, ...);
+extern void diag_token_warn(struct token token, const char *fmt, ...);
+extern void diag_token_error(struct token token, const char *fmt, ...);
 
 extern bool file_load_string(const char *filename, struct string *out);
 

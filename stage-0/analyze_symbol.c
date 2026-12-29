@@ -19,8 +19,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 
 			struct symtab *symtab = {};
 			if (symtab_find_scope_local(head->identifier.sv, &symtab)) {
-				diag_error(head->identifier, "global symbol {} already declared");
-				diag_note(symtab->token, "declared here");
+				diag_token_error(head->identifier, "global symbol {} already declared");
+				diag_token_note(symtab->token, "declared here");
 				return *ok = false;
 			}
 			head->symtab = symtab_insert(
@@ -76,8 +76,8 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	{
 		struct symtab *symtab = {};
 		if (symtab_find_scope_local(node->identifier.sv, &symtab)) {
-			diag_error(node->identifier, "variable {} already declared");
-			diag_note(symtab->token, "duplicated declaration is here");
+			diag_token_error(node->identifier, "variable {} already declared");
+			diag_token_note(symtab->token, "duplicated declaration is here");
 			goto fail;
 		} else {
 			node->symtab = symtab_insert(
@@ -115,7 +115,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 	case AST_NODE_EXPR_VAR:
 	{
 		if (!symtab_find_scope_full(node->identifier.sv, &node->symtab)) {
-			diag_error(node->identifier, "variable {} not declared");
+			diag_token_error(node->identifier, "variable {} not declared");
 			goto fail;
 		}
 		return *ok;
@@ -124,7 +124,7 @@ analyze_symbol(struct ast_node *node, bool *ok)
 		return *ok;
 	case AST_NODE_EXPR_CALL:
 		if (!symtab_find_scope_full(node->identifier.sv, &node->symtab)) {
-			diag_error(node->identifier, "function {} not declared");
+			diag_token_error(node->identifier, "function {} not declared");
 			goto fail;
 		}
 		for (struct ast_node *head = node->expr; head; head = head->next)

@@ -38,7 +38,7 @@ analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok)
 		if (nullptr == ctx) {
 			struct token token = {};
 			lex(&node->lex_begin, &token);
-			diag_error(token, "cannot use break outside of loop");
+			diag_token_error(token, "cannot use break outside of loop");
 			goto fail;
 		} else {
 			node->loop = ctx;
@@ -49,7 +49,7 @@ analyze_loop(struct ast_node *node, struct ast_node *ctx, bool *ok)
 		if (nullptr == ctx) {
 			struct token token = {};
 			lex(&node->lex_begin, &token);
-			diag_error(token, "cannot use continue outside of loop");
+			diag_token_error(token, "cannot use continue outside of loop");
 			goto fail;
 		} else {
 			node->loop = ctx;
