@@ -195,6 +195,11 @@ enum type_mask : u32
 		   | TM_U64
 		   ,
 
+	TM_IF_COND = 0
+		   | TM_BOOL
+		   | TM_INTEGER
+		   ,
+
 };
 
 struct type {
